@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Choose Your Plan</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--ivory); }
+
+.upgrade-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 40px 32px 60px;
+}
+
+/* ─── PAGE HEADER ─── */
+.upgrade-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.upgrade-header h1 {
+  font-size: 1.9rem;
+  font-weight: 300;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.upgrade-header p {
+  font-size: 0.92rem;
+  color: var(--muted);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.doc-summary-bar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.doc-summary-icon {
+  width: 42px;
+  height: 42px;
+  background: var(--navy);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.doc-summary-info {}
+
+.doc-summary-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.doc-summary-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.doc-summary-quality {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+/* ─── TIER CARDS ─── */
+.tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.tier-card {
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  overflow: hidden;
+  transition: all 0.18s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.tier-card:hover {
+  border-color: var(--navy);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.tier-card.selected {
+  border-color: var(--navy);
+  box-shadow: var(--shadow-lg);
+}
+
+.tier-card.featured {
+  border-color: var(--gold);
+}
+
+.tier-card.featured.selected {
+  border-color: var(--navy);
+}
+
+/* Popular badge */
+.tier-popular-badge {
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 5px;
+}
+
+.tier-header {
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tier-icon {
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+.tier-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.tier-headline {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.tier-price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.tier-currency {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tier-amount {
+  font-size: 2.4rem;
+  font-weight: 300;
+  color: var(--navy);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.tier-per {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tier-turnaround {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--success);
+  background: var(--success-bg);
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-top: 8px;
+}
+
+.tier-body {
+  padding: 20px 24px;
+  flex: 1;
+}
+
+.tier-tagline {
+  font-size: 0.80rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.tier-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tier-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.80rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.tier-feature-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.60rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.tier-feature-check.inc { background: var(--success-bg); color: var(--success); }
+.tier-feature-check.dim { background: #F3F4F6; color: #9CA3AF; }
+
+.tier-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.tier-footer .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Selected indicator */
+.tier-selected-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--navy);
+  display: none;
+}
+.tier-card.selected .tier-selected-bar { display: block; }
+
+/* ─── QUOTE PANEL ─── */
+.quote-panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.quote-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quote-panel-title {
+  font-size: 1.0rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.quote-panel-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+
+.quote-item {}
+
+.quote-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.quote-value {
+  font-size: 1.0rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.quote-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.quote-lawyer-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-top: 20px;
+}
+
+.lawyer-avatar {
+  width: 42px;
+  height: 42px;
+  background: var(--navy);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.lawyer-info {}
+
+.lawyer-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.lawyer-detail {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.lawyer-quote-amount {
+  margin-left: auto;
+  text-align: right;
+}
+
+.lawyer-quote-num {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.lawyer-quote-label {
+  font-size: 0.70rem;
+  color: var(--muted);
+}
+
+/* ─── CHECKOUT ─── */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+}
+
+.checkout-order {}
+
+.order-table {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.order-row:last-child { border-bottom: none; }
+
+.order-row.total {
+  background: var(--navy);
+  color: #fff;
+}
+
+.order-row-label { color: var(--text); }
+.order-row.total .order-row-label { color: rgba(255,255,255,0.75); }
+
+.order-row-value { font-weight: 700; color: var(--navy); }
+.order-row.total .order-row-value { color: #fff; font-size: 1.05rem; }
+
+.gst-note {
+  font-size: 0.72rem;
+  color: var(--muted);
+  padding: 0 20px 14px;
+}
+
+/* Payment card */
+.payment-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.payment-card-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 18px;
+}
+
+.stripe-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.stripe-logo {
+  background: #635BFF;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.card-field {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+  background: var(--ivory);
+}
+
+.card-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pay-btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.pay-security-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  justify-content: center;
+  margin-top: 10px;
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 04 — Upgrade &amp; Checkout.</strong> Three-tier selection (AI only / + Lawyer Review / + Signed on Letterhead) with quote for review tiers. Stripe payment inline. "Lawyer Review" tier shown as selected.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="03-preview.html" style="color:#92400E;">← Preview</a> · <a href="05-review-status.html" style="color:#92400E;">Next: Review Status →</a></span>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);">
+    Choose Plan · Mutual NDA
+  </div>
+  <div class="topnav-actions">
+    <a href="03-preview.html" class="btn btn-ghost btn-sm">← Back to preview</a>
+  </div>
+</nav>
+
+<div class="upgrade-shell">
+
+  <!-- HEADER -->
+  <div class="upgrade-header">
+    <h1>Choose your service level</h1>
+    <p>From AI-drafted document to fully lawyer-reviewed and signed — select what you need.</p>
+  </div>
+
+  <!-- DOCUMENT SUMMARY BAR -->
+  <div class="doc-summary-bar">
+    <div class="doc-summary-icon">📄</div>
+    <div class="doc-summary-info">
+      <div class="doc-summary-name">Mutual Confidentiality Deed</div>
+      <div class="doc-summary-meta">Commercial · 18 clauses · NSW · 2,840 words · Generated 28/06/2026</div>
+    </div>
+    <div class="doc-summary-quality">
+      <span class="badge badge-success">🟢 Grounded</span>
+      <span class="badge badge-navy">18 clauses</span>
+    </div>
+  </div>
+
+  <!-- TIER CARDS -->
+  <div class="tiers-grid">
+
+    <!-- TIER 1: AI Only -->
+    <div class="tier-card">
+      <div class="tier-selected-bar"></div>
+      <div class="tier-header">
+        <div class="tier-icon">🤖</div>
+        <div class="tier-name">Tier 1</div>
+        <div class="tier-headline">AI Document</div>
+        <div class="tier-price-block">
+          <span class="tier-currency">A$</span>
+          <span class="tier-amount">29</span>
+        </div>
+        <div class="tier-per">per document · or A$49/month unlimited</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-tagline">The AI-drafted document, exported and ready to use. Best for standard, low-risk documents where speed matters.</div>
+        <ul class="tier-features">
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            PDF + DOCX download
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Full 18-clause document
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Correct execution block (s 127 Cth)
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Plain-English clause explanations
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            AustLII-grounded citations
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check dim">–</span>
+            <span style="color:var(--muted);">Lawyer review</span>
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check dim">–</span>
+            <span style="color:var(--muted);">Advice note</span>
+          </li>
+        </ul>
+      </div>
+      <div class="tier-footer">
+        <a href="07-signing.html" class="btn btn-outline">Download document</a>
+      </div>
+    </div>
+
+    <!-- TIER 2: Lawyer Review (SELECTED) -->
+    <div class="tier-card featured selected">
+      <div class="tier-selected-bar"></div>
+      <div class="tier-popular-badge">Most Popular</div>
+      <div class="tier-header">
+        <div class="tier-icon">⚖️</div>
+        <div class="tier-name">Tier 2</div>
+        <div class="tier-headline">AI Document + Lawyer Review</div>
+        <div class="tier-price-block">
+          <span class="tier-currency">A$</span>
+          <span class="tier-amount">149</span>
+        </div>
+        <div class="tier-per">per document · includes one revision round</div>
+        <div class="tier-turnaround">⏱ Advice within 48 hours</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-tagline">A qualified panel solicitor reviews the AI draft, provides a written advice note, and returns a clean version with tracked changes.</div>
+        <ul class="tier-features">
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Everything in AI Document
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Panel solicitor assigned within 2 hours
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Written advice note (2–3 pages)
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Tracked changes + clean version
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            One revision round included
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Messenger thread with solicitor
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check dim">–</span>
+            <span style="color:var(--muted);">Solicitor sign on letterhead</span>
+          </li>
+        </ul>
+      </div>
+      <div class="tier-footer">
+        <a href="05-review-status.html" class="btn btn-primary" style="width:100%;justify-content:center;">Select — A$149 →</a>
+      </div>
+    </div>
+
+    <!-- TIER 3: Signed on Letterhead -->
+    <div class="tier-card">
+      <div class="tier-selected-bar"></div>
+      <div class="tier-header">
+        <div class="tier-icon">✍️</div>
+        <div class="tier-name">Tier 3</div>
+        <div class="tier-headline">AI Document + Lawyer Signed on Letterhead</div>
+        <div class="tier-price-block">
+          <span class="tier-currency">A$</span>
+          <span class="tier-amount">299</span>
+        </div>
+        <div class="tier-per">per document · firm letterhead included</div>
+        <div class="tier-turnaround">⏱ Signed within 48–72 hours</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-tagline">The solicitor reviews, amends, then signs the executed document on the panel firm's letterhead. Issued as a formally executed instrument.</div>
+        <ul class="tier-features">
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Everything in Lawyer Review
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Solicitor executes on firm letterhead
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Certificate of execution issued
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Escrow integration (where applicable)
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Priority queue — 24h target
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            E-signature facilitation for both parties
+          </li>
+          <li class="tier-feature">
+            <span class="tier-feature-check inc">✓</span>
+            Filed copy retained on matter record
+          </li>
+        </ul>
+      </div>
+      <div class="tier-footer">
+        <a href="05-review-status.html" class="btn btn-outline">Select — A$299</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- QUOTE PANEL (Shown for Tier 2 selected) -->
+  <div class="quote-panel">
+    <div class="quote-panel-header">
+      <div class="quote-panel-title">Review Quote — Tier 2: Lawyer Review</div>
+      <span class="badge badge-success">Quote confirmed</span>
+    </div>
+    <div class="quote-panel-body">
+      <div class="quote-item">
+        <div class="quote-label">Document</div>
+        <div class="quote-value">Mutual NDA</div>
+        <div class="quote-sub">18 clauses · NSW governing law</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-label">Review Scope</div>
+        <div class="quote-value">Standard Review</div>
+        <div class="quote-sub">Full document + advice note + 1 revision</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-label">Turnaround</div>
+        <div class="quote-value">48 hours</div>
+        <div class="quote-sub">From payment confirmation</div>
+      </div>
+    </div>
+    <div class="quote-lawyer-card">
+      <div class="lawyer-avatar">SJ</div>
+      <div class="lawyer-info">
+        <div class="lawyer-name">Ms S. Johnson — Panel Solicitor</div>
+        <div class="lawyer-detail">NSW Solicitor · 12 years · Commercial law specialist · Law Society NSW #1024856</div>
+      </div>
+      <div class="lawyer-quote-amount">
+        <div class="lawyer-quote-num">A$149</div>
+        <div class="lawyer-quote-label">Fixed fee · GST inc</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT SECTION -->
+  <div class="checkout-grid">
+
+    <!-- ORDER SUMMARY -->
+    <div class="checkout-order">
+      <div style="font-size:0.82rem;font-weight:700;color:var(--navy);margin-bottom:12px;letter-spacing:0.03em;text-transform:uppercase;">Order Summary</div>
+      <div class="order-table">
+        <div class="order-row">
+          <span class="order-row-label">Mutual NDA — AI Document</span>
+          <span class="order-row-value">A$29.00</span>
+        </div>
+        <div class="order-row">
+          <span class="order-row-label">+ Lawyer Review (Tier 2 upgrade)</span>
+          <span class="order-row-value">A$120.00</span>
+        </div>
+        <div class="order-row">
+          <span class="order-row-label" style="color:var(--muted);">GST (10%)</span>
+          <span class="order-row-value" style="color:var(--muted);">A$14.90</span>
+        </div>
+        <div class="order-row total">
+          <span class="order-row-label">Total</span>
+          <span class="order-row-value">A$163.90</span>
+        </div>
+      </div>
+      <div class="gst-note">All prices include GST. Tax invoice will be issued on payment.</div>
+
+      <div style="background:var(--ivory);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:0.78rem;color:var(--muted);line-height:1.55;">
+        <strong style="color:var(--text);">What happens after payment?</strong><br>
+        1. Your document is available for download immediately.<br>
+        2. A panel solicitor is assigned within 2 hours.<br>
+        3. Solicitor reviews and returns the advice note within 48 hours.<br>
+        4. You receive a notification with the clean version + tracked-changes PDF.
+      </div>
+    </div>
+
+    <!-- PAYMENT CARD -->
+    <div class="payment-card">
+      <div class="payment-card-title">Payment</div>
+      <div class="stripe-badge">
+        <span class="stripe-logo">stripe</span>
+        <span>Secure payment via Stripe · 256-bit SSL</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input type="email" class="form-control" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Card number</label>
+        <div class="card-field">•••• •••• •••• ••••</div>
+      </div>
+      <div class="card-row">
+        <div class="form-group">
+          <label class="form-label">Expiry</label>
+          <div class="card-field">MM / YY</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CVC</label>
+          <div class="card-field">•••</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Name on card</label>
+        <input type="text" class="form-control" placeholder="Full name">
+      </div>
+      <a href="05-review-status.html" class="btn btn-gold btn-lg pay-btn">Pay A$163.90 →</a>
+      <div class="pay-security-note">
+        🔒 Your payment is encrypted and secure
+      </div>
+      <div style="font-size:0.70rem;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5;">
+        By proceeding you agree to our <a href="#" style="color:var(--navy);">Terms of Service</a>. This is not legal advice — see our <a href="#" style="color:var(--navy);">Legal Notice</a>.
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · Checkout</div>
+  <div>Payments via Stripe · GST included · Tax invoice on payment · <a href="#">Privacy</a></div>
+</footer>
+
+</body>
+</html>

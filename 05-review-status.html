@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Lawyer Review Status</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--ivory); }
+
+.matter-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ─── MATTER HEADER ─── */
+.matter-hero {
+  background: var(--navy);
+  padding: 28px 32px;
+}
+
+.matter-hero-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.matter-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.matter-ref {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.matter-title {
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.matter-meta {
+  font-size: 0.80rem;
+  color: rgba(255,255,255,0.55);
+}
+
+.matter-hero-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ─── TIMELINE ─── */
+.timeline-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.timeline-card-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.timeline {
+  display: flex;
+  gap: 0;
+  position: relative;
+}
+
+.timeline-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* Connector line between steps */
+.timeline-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  right: -50%;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+
+.timeline-step.done:not(:last-child)::after { background: var(--success); }
+.timeline-step.active:not(:last-child)::after { background: var(--border); }
+
+.timeline-node {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  z-index: 1;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.timeline-node.done    { background: var(--success); color: #fff; border: 2px solid var(--success); }
+.timeline-node.active  { background: var(--navy); color: #fff; border: 2px solid var(--navy); box-shadow: 0 0 0 4px rgba(13,27,42,0.12); }
+.timeline-node.pending { background: var(--white); color: var(--muted); border: 2px solid var(--border); }
+
+.timeline-label {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.timeline-step.done    .timeline-label { color: var(--success); }
+.timeline-step.active  .timeline-label { color: var(--navy); }
+.timeline-step.pending .timeline-label { color: var(--muted); }
+
+.timeline-date {
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 3px;
+}
+
+.timeline-step.active .timeline-date { color: var(--navy); font-weight: 600; }
+
+/* ─── ACTIVITY FEED ─── */
+.activity-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.activity-card-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.activity-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.activity-item:last-child { border-bottom: none; }
+
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.activity-dot.system { background: var(--navy); }
+.activity-dot.lawyer { background: var(--gold); }
+.activity-dot.client { background: var(--success); }
+
+.activity-body {}
+
+.activity-who {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.activity-text {
+  font-size: 0.80rem;
+  color: var(--text);
+  margin-top: 2px;
+  line-height: 1.5;
+}
+
+.activity-time {
+  font-size: 0.70rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.activity-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+  margin-top: 6px;
+}
+
+/* ─── MESSAGE THREAD ─── */
+.message-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.message-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.message-header-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.message-body {
+  padding: 16px 20px;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.message-bubble {
+  display: flex;
+  gap: 10px;
+  max-width: 85%;
+}
+
+.message-bubble.outgoing {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.message-avatar.lawyer { background: var(--navy); color: var(--gold); }
+.message-avatar.client { background: var(--gold-10); color: var(--navy); border: 1px solid var(--gold-20); }
+
+.message-text {
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 0.80rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.message-bubble.outgoing .message-text {
+  background: var(--navy);
+  color: rgba(255,255,255,0.9);
+  border-color: transparent;
+}
+
+.message-meta {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.message-bubble.outgoing .message-meta { text-align: right; }
+
+.message-compose {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+
+.message-input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 9px 13px;
+  font-size: 0.82rem;
+  font-family: inherit;
+  outline: none;
+  resize: none;
+}
+.message-input:focus { border-color: var(--navy); }
+
+/* ─── SIDEBAR ─── */
+.review-sidebar {}
+
+.details-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.details-card-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.detail-row:last-child { border-bottom: none; }
+
+.detail-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+}
+
+/* Countdown */
+.countdown-card {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.countdown-label {
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 8px;
+}
+
+.countdown-time {
+  font-size: 2rem;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.countdown-units {
+  font-size: 0.70rem;
+  color: var(--gold);
+  margin-top: 4px;
+}
+
+.countdown-bar-bg {
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.countdown-bar-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 2px;
+  width: 35%;
+}
+
+/* Lawyer profile card */
+.lawyer-profile-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.lawyer-profile-header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lawyer-profile-avatar {
+  width: 48px;
+  height: 48px;
+  background: var(--navy);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.lawyer-profile-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.lawyer-profile-role {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.lawyer-profile-badge {
+  margin-top: 5px;
+}
+
+.lawyer-stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+}
+.lawyer-stat:last-child { border-bottom: none; }
+
+.lawyer-stat-label { color: var(--muted); }
+.lawyer-stat-value { font-weight: 600; color: var(--text); }
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 05 — Lawyer Review Status.</strong> Panel solicitor assigned. Quote accepted. Status timeline: Payment confirmed → Solicitor assigned → Under Review (active) → Advice delivered. Message thread with solicitor. Sidebar shows countdown, lawyer profile, and matter details.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="04-upgrade.html" style="color:#92400E;">← Checkout</a> · <a href="06-escrow.html" style="color:#92400E;">Next: Escrow →</a></span>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);">
+    My Matters · NDA-2026-0047
+  </div>
+  <div class="topnav-actions">
+    <a href="#" class="btn btn-ghost btn-sm">My matters</a>
+    <a href="#" class="btn btn-gold btn-sm">New document</a>
+  </div>
+</nav>
+
+<!-- MATTER HERO -->
+<div class="matter-hero">
+  <div class="matter-hero-inner">
+    <div>
+      <div class="matter-badge-row">
+        <span class="matter-ref">Matter · NDA-2026-0047</span>
+        <span class="badge badge-info" style="background:rgba(37,99,235,0.15);color:#93C5FD;">Under Review</span>
+      </div>
+      <div class="matter-title">Mutual NDA — Commercial</div>
+      <div class="matter-meta">Volt Capital Asia Pty Ltd ↔ [Counterparty] · NSW · 28/06/2026 · Tier 2: Lawyer Review</div>
+    </div>
+    <div class="matter-hero-actions">
+      <a href="03-preview.html" class="btn btn-ghost btn-sm">View document</a>
+      <a href="07-signing.html" class="btn btn-gold btn-sm">Proceed to signing →</a>
+    </div>
+  </div>
+</div>
+
+<div class="matter-shell">
+
+  <!-- MAIN PANEL -->
+  <div>
+
+    <!-- TIMELINE -->
+    <div class="timeline-card">
+      <div class="timeline-card-title">Review Progress</div>
+      <div class="timeline">
+
+        <div class="timeline-step done">
+          <div class="timeline-node done">✓</div>
+          <div class="timeline-label">Payment<br>Confirmed</div>
+          <div class="timeline-date">28/06 · 11:42am</div>
+        </div>
+
+        <div class="timeline-step done">
+          <div class="timeline-node done">✓</div>
+          <div class="timeline-label">Solicitor<br>Assigned</div>
+          <div class="timeline-date">28/06 · 12:01pm</div>
+        </div>
+
+        <div class="timeline-step active">
+          <div class="timeline-node active">●</div>
+          <div class="timeline-label">Under<br>Review</div>
+          <div class="timeline-date">In progress now</div>
+        </div>
+
+        <div class="timeline-step pending">
+          <div class="timeline-node pending">4</div>
+          <div class="timeline-label">Advice<br>Delivered</div>
+          <div class="timeline-date">Est. 29/06 · 11:42am</div>
+        </div>
+
+        <div class="timeline-step pending">
+          <div class="timeline-node pending">5</div>
+          <div class="timeline-label">Complete</div>
+          <div class="timeline-date">After acceptance</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ACTIVITY FEED -->
+    <div class="activity-card">
+      <div class="activity-card-title">
+        <span>Activity Log</span>
+        <span class="badge badge-neutral">3 events</span>
+      </div>
+
+      <ul class="activity-list">
+
+        <li class="activity-item">
+          <div class="activity-dot lawyer"></div>
+          <div class="activity-body">
+            <div class="activity-who">Ms S. Johnson — Panel Solicitor</div>
+            <div class="activity-text">Review commenced. I've received the document and will provide my advice note by 29 June 2026. I have one preliminary question regarding the definition of Permitted Purpose — I'll send a message shortly.</div>
+            <div class="activity-time">28/06/2026 · 2:15pm</div>
+          </div>
+        </li>
+
+        <li class="activity-item">
+          <div class="activity-dot system"></div>
+          <div class="activity-body">
+            <div class="activity-who">Volt Legal — System</div>
+            <div class="activity-text">Solicitor assigned and review commenced. Document transmitted to Ms S. Johnson (NSW Solicitor #1024856). Target delivery: 29/06/2026 by 11:42am AEST.</div>
+            <div class="activity-time">28/06/2026 · 12:01pm</div>
+          </div>
+        </li>
+
+        <li class="activity-item">
+          <div class="activity-dot system"></div>
+          <div class="activity-body">
+            <div class="activity-who">Volt Legal — System</div>
+            <div class="activity-text">Payment confirmed. Matter NDA-2026-0047 created. Tier 2 (Lawyer Review) — A$163.90 inc GST. Tax invoice issued.
+            </div>
+            <a href="#" class="activity-attachment">📄 Tax Invoice #VL-2026-0047.pdf</a>
+            <div class="activity-time">28/06/2026 · 11:42am</div>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+
+    <!-- MESSAGE THREAD -->
+    <div class="message-card">
+      <div class="message-header">
+        <div class="message-header-title">💬 Messages — Ms S. Johnson</div>
+        <span class="badge badge-info">1 new</span>
+      </div>
+
+      <div class="message-body">
+
+        <!-- Lawyer message -->
+        <div class="message-bubble">
+          <div class="message-avatar lawyer">SJ</div>
+          <div>
+            <div class="message-text">Hi, I'm Ms Johnson, your assigned solicitor for this matter. I've commenced reviewing the NDA. Quick question: in clause 5 (Permitted Purpose), is the intended purpose just "exploring a potential business relationship" or should we also include the possibility of a subsequent commercial transaction? This will affect the scope of the permitted use clause.</div>
+            <div class="message-meta">Ms S. Johnson · 28/06/2026 · 2:18pm</div>
+          </div>
+        </div>
+
+        <!-- Client reply -->
+        <div class="message-bubble outgoing">
+          <div class="message-avatar client">AH</div>
+          <div>
+            <div class="message-text">Hi Ms Johnson, thanks for the quick turnaround. Yes, please include the possibility of a subsequent commercial transaction — specifically a potential advisory mandate. Happy for you to draft appropriately.</div>
+            <div class="message-meta">You · 28/06/2026 · 2:31pm</div>
+          </div>
+        </div>
+
+        <!-- Lawyer confirmation -->
+        <div class="message-bubble">
+          <div class="message-avatar lawyer">SJ</div>
+          <div>
+            <div class="message-text">Understood, thank you. I'll draft clause 5 to cover both the exploratory discussions and any subsequent mandate. I'll also add a residual IP carve-out for the deal corpus. Advice note by tomorrow morning.</div>
+            <div class="message-meta">Ms S. Johnson · 28/06/2026 · 2:45pm</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="message-compose">
+        <textarea class="message-input" rows="2" placeholder="Type a message to your solicitor…"></textarea>
+        <button class="btn btn-primary" style="align-self:flex-end;">Send</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="review-sidebar">
+
+    <!-- COUNTDOWN -->
+    <div class="countdown-card">
+      <div class="countdown-label">Time remaining — advice due</div>
+      <div class="countdown-time">21h 27m</div>
+      <div class="countdown-units">By 29 June 2026 · 11:42am AEST</div>
+      <div class="countdown-bar-bg">
+        <div class="countdown-bar-fill"></div>
+      </div>
+      <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);margin-top:8px;">35% of review period elapsed</div>
+    </div>
+
+    <!-- LAWYER PROFILE -->
+    <div class="lawyer-profile-card">
+      <div class="details-card-title">Your Panel Solicitor</div>
+      <div class="lawyer-profile-header">
+        <div class="lawyer-profile-avatar">SJ</div>
+        <div>
+          <div class="lawyer-profile-name">Ms S. Johnson</div>
+          <div class="lawyer-profile-role">NSW Solicitor · Commercial Law</div>
+          <div class="lawyer-profile-badge">
+            <span class="badge badge-success">Available</span>
+          </div>
+        </div>
+      </div>
+      <div class="lawyer-stat">
+        <span class="lawyer-stat-label">Admitted</span>
+        <span class="lawyer-stat-value">NSW 2014 (12 years)</span>
+      </div>
+      <div class="lawyer-stat">
+        <span class="lawyer-stat-label">Specialisation</span>
+        <span class="lawyer-stat-value">Commercial, M&amp;A, Confidentiality</span>
+      </div>
+      <div class="lawyer-stat">
+        <span class="lawyer-stat-label">Law Society #</span>
+        <span class="lawyer-stat-value">1024856</span>
+      </div>
+      <div class="lawyer-stat">
+        <span class="lawyer-stat-label">Prior matters</span>
+        <span class="lawyer-stat-value">847 completed · 4.9★</span>
+      </div>
+      <div class="lawyer-stat">
+        <span class="lawyer-stat-label">Avg. turnaround</span>
+        <span class="lawyer-stat-value">31 hours (vs 48h SLA)</span>
+      </div>
+    </div>
+
+    <!-- MATTER DETAILS -->
+    <div class="details-card">
+      <div class="details-card-title">Matter Details</div>
+      <div class="detail-row">
+        <span class="detail-label">Reference</span>
+        <span class="detail-value">NDA-2026-0047</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Document</span>
+        <span class="detail-value">Mutual NDA</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Tier</span>
+        <span class="detail-value">2 — Lawyer Review</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Amount paid</span>
+        <span class="detail-value">A$163.90 (inc GST)</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Governing law</span>
+        <span class="detail-value">NSW</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Created</span>
+        <span class="detail-value">28/06/2026 · 11:42am</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status</span>
+        <span class="detail-value"><span class="badge badge-info" style="font-size:0.70rem;">Under Review</span></span>
+      </div>
+    </div>
+
+    <!-- NEXT STEPS -->
+    <div style="background:var(--ivory);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;">
+      <div class="details-card-title" style="margin-bottom:12px;">After advice delivery</div>
+      <ol style="list-style:none;display:flex;flex-direction:column;gap:9px;">
+        <li style="font-size:0.78rem;color:var(--muted);display:flex;gap:8px;">
+          <span style="color:var(--navy);font-weight:700;flex-shrink:0;">1.</span>
+          Review advice note and tracked changes
+        </li>
+        <li style="font-size:0.78rem;color:var(--muted);display:flex;gap:8px;">
+          <span style="color:var(--navy);font-weight:700;flex-shrink:0;">2.</span>
+          Accept changes or request one revision round
+        </li>
+        <li style="font-size:0.78rem;color:var(--muted);display:flex;gap:8px;">
+          <span style="color:var(--navy);font-weight:700;flex-shrink:0;">3.</span>
+          Proceed to e-signature and execution
+        </li>
+      </ol>
+      <a href="07-signing.html" class="btn btn-outline btn-sm" style="margin-top:14px;width:100%;justify-content:center;">Go to signing →</a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · Matter NDA-2026-0047</div>
+  <div>Panel solicitors are independent · Not legal advice from Volt · <a href="#">Terms</a></div>
+</footer>
+
+</body>
+</html>

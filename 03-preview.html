@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Document Preview</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--ivory); }
+
+.preview-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ─── DOCUMENT PREVIEW AREA ─── */
+.doc-preview-wrap {
+  position: relative;
+}
+
+.doc-preview-header {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-preview-title-block {}
+
+.doc-preview-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.doc-preview-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.doc-preview-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Document body */
+.doc-preview-body {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: 40px 48px;
+  min-height: 700px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* WATERMARK */
+.watermark-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 5;
+  gap: 120px;
+}
+
+.watermark-text {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: rgba(184,160,76,0.12);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  transform: rotate(-35deg);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Paywall blur */
+.doc-content {
+  position: relative;
+}
+
+.doc-content-top {
+  /* visible top portion */
+}
+
+.doc-content-blurred {
+  filter: blur(4px);
+  user-select: none;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Paywall gate overlay at bottom */
+.paywall-gate {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.97) 40%);
+  padding: 120px 48px 40px;
+  text-align: center;
+  z-index: 10;
+}
+
+.paywall-gate-inner {
+  background: var(--white);
+  border: 2px solid var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  max-width: 420px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-lg);
+}
+
+.paywall-lock-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.paywall-gate h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.paywall-gate p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+  line-height: 1.55;
+}
+
+/* Document typography */
+.doc-title {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.doc-title h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.doc-title p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.doc-parties-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  background: var(--ivory);
+}
+
+.doc-parties-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.doc-party {
+  display: flex;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.doc-party:last-child { border-bottom: none; }
+
+.doc-party-role {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  min-width: 90px;
+  margin-top: 2px;
+}
+
+.doc-party-detail {
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.doc-party-detail strong { color: var(--navy); }
+
+.doc-clause {
+  margin-bottom: 20px;
+}
+
+.doc-clause-num {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+}
+
+.doc-clause-text {
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.doc-clause-text span.highlight {
+  background: var(--gold-10);
+  border-bottom: 1px solid var(--gold);
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* ─── SIDEBAR ─── */
+.preview-sidebar {}
+
+.quality-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.quality-card-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.quality-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.quality-item:last-child { border-bottom: none; }
+
+.quality-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.quality-icon.pass { background: var(--success-bg); color: var(--success); }
+.quality-icon.warn { background: var(--warning-bg); color: var(--warning); }
+
+.quality-label { font-size: 0.80rem; color: var(--text); font-weight: 500; }
+.quality-sub   { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* Citations card */
+.citation-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.citation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.cite-pill {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.cite-green { background: var(--success-bg); color: var(--success); }
+.cite-amber { background: var(--warning-bg); color: var(--warning); }
+
+.cite-text { color: var(--muted); }
+
+/* Doc stats */
+.doc-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.doc-stat {
+  background: var(--ivory);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+}
+
+.doc-stat-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.doc-stat-label {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 03 — Document Preview (Watermarked).</strong> The generated document is shown partially visible with a watermark and a paywall gate. The sidebar shows quality signals (grounding, clause checks, citations). The CTA drives to the upgrade/checkout screen.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="02-intake.html" style="color:#92400E;">← Intake</a> · <a href="04-upgrade.html" style="color:#92400E;">Next: Upgrade →</a></span>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);">
+    Document Preview · Mutual NDA
+  </div>
+  <div class="topnav-actions">
+    <a href="02-intake.html" class="btn btn-ghost btn-sm">← Edit responses</a>
+    <a href="04-upgrade.html" class="btn btn-gold btn-sm">Download / Export</a>
+  </div>
+</nav>
+
+<!-- SUCCESS BANNER -->
+<div style="background:var(--success-bg);border-bottom:1px solid #BBF7D0;padding:12px 32px;display:flex;align-items:center;gap:12px;">
+  <span style="font-size:1rem;">✓</span>
+  <div>
+    <span style="font-size:0.88rem;font-weight:700;color:var(--success);">Your document is ready.</span>
+    <span style="font-size:0.82rem;color:#065F46;margin-left:8px;">Mutual NDA drafted in 2 minutes 14 seconds · 18 clauses · Grounded in Australian contract law · 🟢 All citations verified</span>
+  </div>
+  <a href="04-upgrade.html" class="btn btn-primary btn-sm" style="margin-left:auto;flex-shrink:0;">Save &amp; download →</a>
+</div>
+
+<div class="preview-shell">
+
+  <!-- DOCUMENT PREVIEW -->
+  <div class="doc-preview-wrap">
+
+    <div class="doc-preview-header">
+      <div class="doc-preview-title-block">
+        <div class="doc-preview-name">Mutual Confidentiality Deed</div>
+        <div class="doc-preview-meta">Commercial · Volt Legal AI Draft · Generated 28/06/2026 · v1.0</div>
+      </div>
+      <div class="doc-preview-actions">
+        <span class="badge badge-gold">PREVIEW</span>
+        <span class="badge badge-success">18 clauses</span>
+        <span class="badge badge-navy">NSW governing law</span>
+      </div>
+    </div>
+
+    <div class="doc-preview-body">
+
+      <!-- WATERMARK -->
+      <div class="watermark-overlay">
+        <div class="watermark-text">PREVIEW ONLY</div>
+        <div class="watermark-text">VOLT LEGAL</div>
+        <div class="watermark-text">PREVIEW ONLY</div>
+      </div>
+
+      <!-- DOCUMENT CONTENT - top is readable -->
+      <div class="doc-content">
+        <div class="doc-content-top">
+
+          <div class="doc-title">
+            <h1>MUTUAL CONFIDENTIALITY DEED</h1>
+            <p>This Deed is entered into on the date last signed below</p>
+          </div>
+
+          <div class="doc-parties-block">
+            <div class="doc-parties-heading">Parties</div>
+            <div class="doc-party">
+              <div class="doc-party-role">Party A</div>
+              <div class="doc-party-detail">
+                <strong>Volt Capital Asia Pty Ltd</strong> (ACN 679 210 112)<br>
+                of Level 14, 383 Kent Street, Sydney NSW 2000<br>
+                <em>("Volt" or "Party A")</em>
+              </div>
+            </div>
+            <div class="doc-party">
+              <div class="doc-party-role">Party B</div>
+              <div class="doc-party-detail">
+                <strong>[Counterparty Full Legal Name]</strong> ([ACN / ABN])<br>
+                of [Registered Address]<br>
+                <em>("Counterparty" or "Party B")</em>
+              </div>
+            </div>
+          </div>
+
+          <div class="doc-clause">
+            <div class="doc-clause-num">1. Background</div>
+            <div class="doc-clause-text">
+              The parties wish to explore a potential business relationship and, in connection with that purpose, each party (as <span class="highlight">Disclosing Party</span>) may disclose to the other party (as <span class="highlight">Receiving Party</span>) certain confidential and proprietary information. This Deed sets out the terms on which each party agrees to treat the other party's <span class="highlight">Confidential Information</span> as confidential.
+            </div>
+          </div>
+
+          <div class="doc-clause">
+            <div class="doc-clause-num">2. Definitions</div>
+            <div class="doc-clause-text">
+              <strong>2.1</strong> In this Deed, unless the context requires otherwise:<br><br>
+              <strong>"Confidential Information"</strong> means all information disclosed by or on behalf of the <span class="highlight">Disclosing Party</span> to the <span class="highlight">Receiving Party</span> (whether in writing, orally, or in any other form) that: (a) is designated as confidential at the time of disclosure; or (b) a reasonable person would understand to be confidential given the nature of the information and the circumstances of disclosure...
+            </div>
+          </div>
+
+        </div>
+
+        <!-- BLURRED LOWER PORTION -->
+        <div class="doc-content-blurred">
+          <div class="doc-clause" style="margin-top:20px;">
+            <div class="doc-clause-num">3. Obligations of Confidentiality</div>
+            <div class="doc-clause-text">
+              3.1 The Receiving Party must: (a) keep the Confidential Information confidential; (b) not disclose or permit the disclosure of any Confidential Information to any person; (c) only use Confidential Information for the Permitted Purpose; (d) implement reasonable security measures...
+            </div>
+          </div>
+          <div class="doc-clause">
+            <div class="doc-clause-num">4. Permitted Disclosure</div>
+            <div class="doc-clause-text">
+              4.1 Notwithstanding clause 3, the Receiving Party may disclose Confidential Information to its employees, officers, advisers, agents or contractors ("Representatives") who: (a) have a need to know for the Permitted Purpose; and (b) are subject to obligations of confidentiality...
+            </div>
+          </div>
+          <div class="doc-clause">
+            <div class="doc-clause-num">5. Exclusions</div>
+            <div class="doc-clause-text">The obligations in clause 3 do not apply to Confidential Information that: (a) is or becomes publicly known other than through a breach of this Deed...</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PAYWALL GATE -->
+      <div class="paywall-gate">
+        <div class="paywall-gate-inner">
+          <div class="paywall-lock-icon">🔒</div>
+          <h3>Your full document is ready</h3>
+          <p>The complete 18-clause Mutual NDA is generated and grounded in Australian law. Pay to download as PDF or DOCX — or add lawyer review.</p>
+          <a href="04-upgrade.html" class="btn btn-gold btn-lg" style="width:100%;justify-content:center;">Choose your plan →</a>
+          <p style="margin-top:10px;margin-bottom:0;font-size:0.72rem;color:var(--muted);">From A$29 · No subscription required</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="preview-sidebar">
+
+    <!-- QUALITY CARD -->
+    <div class="quality-card">
+      <div class="quality-card-title">Document Quality</div>
+
+      <div class="quality-item">
+        <div class="quality-icon pass">✓</div>
+        <div>
+          <div class="quality-label">AU law grounded</div>
+          <div class="quality-sub">Corporations Act 2001 (Cth), equitable duties of confidence</div>
+        </div>
+      </div>
+      <div class="quality-item">
+        <div class="quality-icon pass">✓</div>
+        <div>
+          <div class="quality-label">Party details verified</div>
+          <div class="quality-sub">ACN 679 210 112 confirmed against ASIC register</div>
+        </div>
+      </div>
+      <div class="quality-item">
+        <div class="quality-icon pass">✓</div>
+        <div>
+          <div class="quality-label">Execution block correct</div>
+          <div class="quality-sub">s 127 Corporations Act company execution</div>
+        </div>
+      </div>
+      <div class="quality-item">
+        <div class="quality-icon pass">✓</div>
+        <div>
+          <div class="quality-label">18 operative clauses</div>
+          <div class="quality-sub">Definitions, confidentiality, permitted disclosure, exclusions, IP, remedies, term, governing law</div>
+        </div>
+      </div>
+      <div class="quality-item">
+        <div class="quality-icon warn">!</div>
+        <div>
+          <div class="quality-label">Party B details incomplete</div>
+          <div class="quality-sub">Counterparty ACN not provided — document shows placeholder. Complete after download or add in next step.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOC STATS -->
+    <div class="quality-card">
+      <div class="quality-card-title">Document Stats</div>
+      <div class="doc-stats">
+        <div class="doc-stat">
+          <div class="doc-stat-value">18</div>
+          <div class="doc-stat-label">Clauses</div>
+        </div>
+        <div class="doc-stat">
+          <div class="doc-stat-value">2,840</div>
+          <div class="doc-stat-label">Words</div>
+        </div>
+        <div class="doc-stat">
+          <div class="doc-stat-value">5</div>
+          <div class="doc-stat-label">Pages (A4)</div>
+        </div>
+        <div class="doc-stat">
+          <div class="doc-stat-value">NSW</div>
+          <div class="doc-stat-label">Gov. Law</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CITATIONS -->
+    <div class="quality-card">
+      <div class="quality-card-title">Legal Grounding</div>
+      <ul class="citation-list">
+        <li class="citation-item">
+          <span class="cite-pill cite-green">🟢</span>
+          <span class="cite-text"><strong>Corporations Act 2001 (Cth) s 127</strong> — company execution block (dual directors)</span>
+        </li>
+        <li class="citation-item">
+          <span class="cite-pill cite-green">🟢</span>
+          <span class="cite-text"><strong>Cth contract law principles</strong> — consideration, offer, acceptance, deed formalities</span>
+        </li>
+        <li class="citation-item">
+          <span class="cite-pill cite-green">🟢</span>
+          <span class="cite-text"><strong>Moorgate Tobacco Co Ltd v Philip Morris Ltd [1984] HCA 73</strong> — equitable duty of confidence</span>
+        </li>
+        <li class="citation-item">
+          <span class="cite-pill cite-green">🟢</span>
+          <span class="cite-text"><strong>Privacy Act 1988 (Cth)</strong> — PI handling obligations noted in cl 11</span>
+        </li>
+        <li class="citation-item">
+          <span class="cite-pill cite-amber">🟡</span>
+          <span class="cite-text"><strong>Trade Secrets guidance</strong> — inferred from equitable principles; AU does not have a standalone trade secrets Act (practitioner judgment)</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- CTA CARD -->
+    <div style="background:var(--navy);border-radius:var(--radius-lg);padding:24px;text-align:center;">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;">Ready to download?</div>
+      <div style="font-size:1.5rem;font-weight:300;color:#fff;margin-bottom:4px;">From A$29</div>
+      <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:16px;">AI document only · No subscription</div>
+      <a href="04-upgrade.html" class="btn btn-gold" style="width:100%;justify-content:center;">Choose plan →</a>
+      <div style="font-size:0.70rem;color:rgba(255,255,255,0.4);margin-top:10px;">Add lawyer review from A$149</div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · Document Preview</div>
+  <div>Free to draft · Pay to save · <a href="#">Terms of Service</a></div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Firm-Side Matter Dashboard</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  color: #111827;
+  line-height: 1.5;
+  background: #F3F4F6;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ─── APP SHELL ─── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ─── LEFT SIDEBAR ─── */
+.app-sidebar {
+  width: 220px;
+  background: var(--navy);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 50;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border-bottom: 1px solid rgba(184,160,76,0.2);
+}
+
+.sidebar-brand-bolt {
+  width: 28px;
+  height: 28px;
+  background: var(--gold);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sidebar-brand-bolt svg { width: 14px; height: 14px; fill: var(--navy); }
+
+.sidebar-brand-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sidebar-brand-sub {
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sidebar-section-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  padding: 16px 16px 6px;
+}
+
+.sidebar-nav {
+  list-style: none;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-nav-item a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.6);
+  transition: all 0.15s;
+}
+
+.sidebar-nav-item a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.sidebar-nav-item.active a { background: rgba(184,160,76,0.15); color: var(--gold); }
+
+.sidebar-nav-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.sidebar-nav-count {
+  margin-left: auto;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 0.62rem;
+  font-weight: 800;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-user-avatar {
+  width: 32px;
+  height: 32px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+
+.sidebar-user-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+
+.sidebar-user-role {
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ─── MAIN CONTENT ─── */
+.app-main {
+  flex: 1;
+  margin-left: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top bar */
+.app-topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.app-topbar-title {
+  font-size: 1.0rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.app-topbar-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ─── KPI STRIP ─── */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  padding: 20px 28px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.kpi-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.kpi-value {
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.kpi-sub {
+  font-size: 0.70rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.kpi-change {
+  font-size: 0.70rem;
+  font-weight: 600;
+}
+.kpi-change.up   { color: var(--success); }
+.kpi-change.down { color: var(--danger); }
+
+/* ─── CONTENT AREA ─── */
+.content-area {
+  padding: 24px 28px;
+  flex: 1;
+}
+
+/* Toolbar */
+.content-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.content-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.view-toggle-btn {
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--white);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-right: 1px solid var(--border);
+}
+.view-toggle-btn:last-child { border-right: none; }
+.view-toggle-btn.active { background: var(--navy); color: #fff; }
+
+.filter-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-pill:hover { border-color: var(--navy); color: var(--navy); }
+.filter-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* ─── KANBAN BOARD ─── */
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.kanban-col {
+  background: #F9FAFB;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.kanban-col-header {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+.col-status-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.col-status-label.draft     { color: var(--muted); }
+.col-status-label.review    { color: #D97706; }
+.col-status-label.engross   { color: var(--info); }
+.col-status-label.executed  { color: var(--success); }
+
+.col-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--border);
+  color: var(--muted);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.col-count.review    { background: var(--warning-bg); color: var(--warning); }
+.col-count.review    { background: #FEF3C7; color: #92400E; }
+.col-count.engross   { background: var(--info-bg); color: var(--info); }
+.col-count.executed  { background: var(--success-bg); color: var(--success); }
+
+.kanban-col-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 200px;
+}
+
+/* Matter cards */
+.matter-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  position: relative;
+}
+
+.matter-card:hover { border-color: var(--navy); box-shadow: var(--shadow-sm); }
+
+.matter-card-ref {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.matter-card-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.matter-card-type {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.matter-card-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.matter-pill {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--ivory);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.matter-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+
+.matter-card-solicitor {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.solicitor-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 0.58rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.solicitor-name {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.matter-card-date {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+/* Urgency stripe */
+.matter-card.urgent::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--danger);
+  border-radius: 3px 0 0 3px;
+}
+
+.matter-card.priority::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--gold);
+  border-radius: 3px 0 0 3px;
+}
+
+/* ─── RECENT ACTIVITY PANEL ─── */
+.activity-rail {
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 20px 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.rail-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.recent-event {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.recent-event:last-child { border-bottom: none; }
+
+.recent-event-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.recent-event-body {
+  flex: 1;
+  font-size: 0.78rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.recent-event-time {
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Annotation bar */
+.annotation-bar {
+  background: #FFFDE7;
+  border-bottom: 1px dashed #F59E0B;
+  padding: 8px 24px;
+  font-size: 0.74rem;
+  color: #92400E;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div class="annotation-bar">
+  <strong>Screen 08 — Firm-Side Matter Dashboard.</strong> Internal view for panel solicitors and Volt staff. Kanban lifecycle: DRAFT → REVIEW → ENGROSSMENT → EXECUTED. Left sidebar nav (Matters, Clients, Clause Bank, Admin). KPI strip. Recent activity rail. Not client-facing.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="07-signing.html" style="color:#92400E;">← Signing</a> · <a href="index.html" style="color:#92400E;">← Back to Index</a></span>
+</div>
+
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-bolt">
+        <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+      </div>
+      <div>
+        <div class="sidebar-brand-name">Volt Legal</div>
+        <div class="sidebar-brand-sub">Firm Portal</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">Matters</div>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item active">
+        <a href="#">
+          <span class="sidebar-nav-icon">⚖️</span>
+          All Matters
+          <span class="sidebar-nav-count">24</span>
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">⏳</span>
+          Awaiting Action
+          <span class="sidebar-nav-count">6</span>
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">🔍</span>
+          Under Review
+          <span class="sidebar-nav-count">4</span>
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">✅</span>
+          Executed
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-section-label">Library</div>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">📚</span>
+          Clause Bank
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">📋</span>
+          Templates
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">🔗</span>
+          AustLII Citations
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-section-label">Clients</div>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">👥</span>
+          Client Registry
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">💳</span>
+          Invoices
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-section-label">Admin</div>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">👩‍⚖️</span>
+          Panel Solicitors
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">📊</span>
+          Analytics
+        </a>
+      </li>
+      <li class="sidebar-nav-item">
+        <a href="#">
+          <span class="sidebar-nav-icon">⚙️</span>
+          Settings
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">SJ</div>
+        <div>
+          <div class="sidebar-user-name">Ms S. Johnson</div>
+          <div class="sidebar-user-role">Panel Solicitor · NSW</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="app-main">
+
+    <!-- TOP BAR -->
+    <div class="app-topbar">
+      <div class="app-topbar-title">Matter Dashboard</div>
+      <div class="app-topbar-actions">
+        <input type="text" placeholder="Search matters, clients, references…" style="border:1px solid var(--border);border-radius:6px;padding:6px 14px;font-size:0.78rem;width:240px;font-family:inherit;outline:none;">
+        <a href="01-landing.html" class="btn btn-gold btn-sm">+ New matter</a>
+      </div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi-item">
+        <div class="kpi-label">Active Matters</div>
+        <div class="kpi-value">24</div>
+        <div class="kpi-sub kpi-change up">↑ 4 vs last week</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Awaiting Review</div>
+        <div class="kpi-value" style="color:var(--warning);">6</div>
+        <div class="kpi-sub">2 overdue SLA</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Executed — June</div>
+        <div class="kpi-value" style="color:var(--success);">18</div>
+        <div class="kpi-sub kpi-change up">↑ 24% vs May</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Revenue — June</div>
+        <div class="kpi-value">A$4,890</div>
+        <div class="kpi-sub">MTD · Target A$6k</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Avg. Turnaround</div>
+        <div class="kpi-value">29h</div>
+        <div class="kpi-sub kpi-change up">↓ 3h vs SLA of 48h</div>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content-area">
+
+      <!-- TOOLBAR -->
+      <div class="content-toolbar">
+        <div class="content-toolbar-left">
+          <div class="view-toggle">
+            <button class="view-toggle-btn active">Kanban</button>
+            <button class="view-toggle-btn">Table</button>
+            <button class="view-toggle-btn">Calendar</button>
+          </div>
+          <div class="filter-pill active">All types</div>
+          <div class="filter-pill">Commercial</div>
+          <div class="filter-pill">Conveyancing</div>
+          <div class="filter-pill">Wills</div>
+          <div class="filter-pill">⚠ Urgent only</div>
+        </div>
+        <div>
+          <select style="border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:0.78rem;color:var(--text);font-family:inherit;background:white;cursor:pointer;">
+            <option>All solicitors</option>
+            <option>Ms S. Johnson</option>
+            <option>Mr R. Chen</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KANBAN BOARD -->
+      <div class="kanban">
+
+        <!-- DRAFT COLUMN -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="col-status-label draft">● Draft</span>
+            <div class="col-count">8</div>
+          </div>
+          <div class="kanban-col-body">
+
+            <div class="matter-card">
+              <div class="matter-card-ref">NDA-2026-0051</div>
+              <div class="matter-card-name">Mutual NDA — Services Engagement</div>
+              <div class="matter-card-type">Commercial · Mutual NDA · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 1 — AI</span>
+                <span class="matter-pill">NSW</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div style="font-size:0.68rem;color:var(--muted);">No solicitor assigned</div>
+                </div>
+                <div class="matter-card-date">27/06</div>
+              </div>
+            </div>
+
+            <div class="matter-card priority">
+              <div class="matter-card-ref">SHA-2026-0049</div>
+              <div class="matter-card-name">Simple SHA — 2 Founders</div>
+              <div class="matter-card-type">Commercial · Shareholders Agreement · VIC</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 2 — Review</span>
+                <span class="matter-pill">VIC</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div style="font-size:0.68rem;color:var(--muted);">Unassigned</div>
+                </div>
+                <div class="matter-card-date">28/06</div>
+              </div>
+            </div>
+
+            <div class="matter-card">
+              <div class="matter-card-ref">EMPL-2026-0048</div>
+              <div class="matter-card-name">Employment Agreement — Senior Hire</div>
+              <div class="matter-card-type">Employment · Fixed Term · QLD</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 1 — AI</span>
+                <span class="matter-pill">QLD</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div style="font-size:0.68rem;color:var(--muted);">Unassigned</div>
+                </div>
+                <div class="matter-card-date">28/06</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- REVIEW COLUMN -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="col-status-label review">⏳ Review</span>
+            <div class="col-count review">4</div>
+          </div>
+          <div class="kanban-col-body">
+
+            <div class="matter-card priority">
+              <div class="matter-card-ref">NDA-2026-0047</div>
+              <div class="matter-card-name">Mutual NDA — Volt Capital Asia</div>
+              <div class="matter-card-type">Commercial · Mutual NDA · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 2 — Review</span>
+                <span class="matter-pill">NSW</span>
+                <span class="matter-pill" style="background:var(--success-bg);color:var(--success);">Lawyer-reviewed</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot">SJ</div>
+                  <div class="solicitor-name">Ms Johnson</div>
+                </div>
+                <div class="matter-card-date">Due 29/06</div>
+              </div>
+            </div>
+
+            <div class="matter-card urgent">
+              <div class="matter-card-ref">CONV-2026-0042</div>
+              <div class="matter-card-name">Contract of Sale — 42 Wentworth Ave</div>
+              <div class="matter-card-type">Conveyancing · Contract of Sale · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 3 — Signed</span>
+                <span class="matter-pill" style="background:var(--danger-bg);color:var(--danger);">Urgent</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot">SJ</div>
+                  <div class="solicitor-name">Ms Johnson</div>
+                </div>
+                <div class="matter-card-date" style="color:var(--danger);font-weight:700;">DUE TODAY</div>
+              </div>
+            </div>
+
+            <div class="matter-card">
+              <div class="matter-card-ref">SRV-2026-0044</div>
+              <div class="matter-card-name">IT Services Agreement</div>
+              <div class="matter-card-type">Commercial · Services · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 2 — Review</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot" style="background:#3B82F6;color:#fff;">RC</div>
+                  <div class="solicitor-name">Mr R. Chen</div>
+                </div>
+                <div class="matter-card-date">Due 30/06</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ENGROSSMENT COLUMN -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="col-status-label engross">📝 Engrossment</span>
+            <div class="col-count engross">5</div>
+          </div>
+          <div class="kanban-col-body">
+
+            <div class="matter-card">
+              <div class="matter-card-ref">NDA-2026-0039</div>
+              <div class="matter-card-name">One-Way NDA — Vendor Disclosure</div>
+              <div class="matter-card-type">Commercial · NDA · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 3 — Signed</span>
+                <span class="matter-pill" style="background:var(--info-bg);color:var(--info);">Awaiting Sig ×2</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot">SJ</div>
+                  <div class="solicitor-name">Ms Johnson</div>
+                </div>
+                <div class="matter-card-date">25/06</div>
+              </div>
+            </div>
+
+            <div class="matter-card">
+              <div class="matter-card-ref">WILL-2026-0038</div>
+              <div class="matter-card-name">Last Will &amp; Testament — [Client]</div>
+              <div class="matter-card-type">Wills &amp; Estates · Will · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 3 — Signed</span>
+                <span class="matter-pill" style="background:var(--info-bg);color:var(--info);">Witness pending</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot" style="background:#8B5CF6;color:#fff;">AK</div>
+                  <div class="solicitor-name">Ms A. Kim</div>
+                </div>
+                <div class="matter-card-date">24/06</div>
+              </div>
+            </div>
+
+            <div class="matter-card">
+              <div class="matter-card-ref">LEASE-2026-0036</div>
+              <div class="matter-card-name">Commercial Lease — 120 Collins St</div>
+              <div class="matter-card-type">Property · Commercial Lease · VIC</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill">Tier 3 — Signed</span>
+                <span class="matter-pill" style="background:var(--info-bg);color:var(--info);">1 of 3 signed</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot" style="background:#3B82F6;color:#fff;">RC</div>
+                  <div class="solicitor-name">Mr R. Chen</div>
+                </div>
+                <div class="matter-card-date">22/06</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- EXECUTED COLUMN -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="col-status-label executed">✓ Executed</span>
+            <div class="col-count executed">7</div>
+          </div>
+          <div class="kanban-col-body">
+
+            <div class="matter-card" style="opacity:0.80;">
+              <div class="matter-card-ref">NDA-2026-0034</div>
+              <div class="matter-card-name">Mutual NDA — Capital Raise</div>
+              <div class="matter-card-type">Commercial · Mutual NDA · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill" style="background:var(--success-bg);color:var(--success);">Fully executed</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot">SJ</div>
+                  <div class="solicitor-name">Ms Johnson</div>
+                </div>
+                <div class="matter-card-date">20/06</div>
+              </div>
+            </div>
+
+            <div class="matter-card" style="opacity:0.80;">
+              <div class="matter-card-ref">ENG-2026-0031</div>
+              <div class="matter-card-name">Engagement Letter — Advisory Mandate</div>
+              <div class="matter-card-type">Commercial · Engagement · NSW</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill" style="background:var(--success-bg);color:var(--success);">Fully executed</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot" style="background:#3B82F6;color:#fff;">RC</div>
+                  <div class="solicitor-name">Mr R. Chen</div>
+                </div>
+                <div class="matter-card-date">18/06</div>
+              </div>
+            </div>
+
+            <div class="matter-card" style="opacity:0.80;">
+              <div class="matter-card-ref">CONV-2026-0028</div>
+              <div class="matter-card-name">Contract of Sale — 7 Palm Ave</div>
+              <div class="matter-card-type">Conveyancing · Contract of Sale · QLD</div>
+              <div class="matter-card-meta">
+                <span class="matter-pill" style="background:var(--success-bg);color:var(--success);">Settled</span>
+                <span class="matter-pill" style="background:var(--success-bg);color:var(--success);">Escrow released</span>
+              </div>
+              <div class="matter-card-footer">
+                <div class="matter-card-solicitor">
+                  <div class="solicitor-dot" style="background:#8B5CF6;color:#fff;">AK</div>
+                  <div class="solicitor-name">Ms A. Kim</div>
+                </div>
+                <div class="matter-card-date">15/06</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+      <!-- end kanban -->
+
+    </div>
+    <!-- end content-area -->
+
+    <!-- RECENT ACTIVITY RAIL -->
+    <div class="activity-rail">
+
+      <div>
+        <div class="rail-section-title">Recent Activity</div>
+
+        <div class="recent-event">
+          <div class="recent-event-dot" style="background:var(--warning);"></div>
+          <div class="recent-event-body"><strong>CONV-2026-0042</strong> — Urgent flag set. Settlement date 28/06. Solicitor Ms S. Johnson notified.</div>
+          <div class="recent-event-time">2:15pm</div>
+        </div>
+
+        <div class="recent-event">
+          <div class="recent-event-dot" style="background:var(--gold);"></div>
+          <div class="recent-event-body"><strong>NDA-2026-0047</strong> — Ms Johnson commenced review. Advice note due 29/06/2026.</div>
+          <div class="recent-event-time">12:01pm</div>
+        </div>
+
+        <div class="recent-event">
+          <div class="recent-event-dot" style="background:var(--success);"></div>
+          <div class="recent-event-body"><strong>NDA-2026-0047</strong> — Payment A$163.90 confirmed. Matter created. Tier 2 — Lawyer Review.</div>
+          <div class="recent-event-time">11:42am</div>
+        </div>
+
+        <div class="recent-event">
+          <div class="recent-event-dot" style="background:var(--info);"></div>
+          <div class="recent-event-body"><strong>SHA-2026-0049</strong> — New matter created. Tier 2 awaiting solicitor assignment.</div>
+          <div class="recent-event-time">10:30am</div>
+        </div>
+
+        <div class="recent-event">
+          <div class="recent-event-dot" style="background:var(--success);"></div>
+          <div class="recent-event-body"><strong>NDA-2026-0039</strong> — Moved to Engrossment. 1 of 2 parties signed. Counterparty notification sent.</div>
+          <div class="recent-event-time">09:45am</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-section-title">SLA Watchlist</div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+
+          <div style="background:var(--danger-bg);border:1px solid rgba(220,38,38,0.2);border-radius:var(--radius);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:0.80rem;font-weight:700;color:var(--danger);">CONV-2026-0042</div>
+              <div style="font-size:0.72rem;color:#991B1B;">Settlement due TODAY · 3:00pm AEST</div>
+            </div>
+            <span class="badge badge-danger">DUE TODAY</span>
+          </div>
+
+          <div style="background:var(--warning-bg);border:1px solid rgba(217,119,6,0.2);border-radius:var(--radius);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:0.80rem;font-weight:700;color:var(--warning);">NDA-2026-0047</div>
+              <div style="font-size:0.72rem;color:#92400E;">Lawyer review due 29/06 · 11:42am</div>
+            </div>
+            <span class="badge badge-warning">21h left</span>
+          </div>
+
+          <div style="background:var(--warning-bg);border:1px solid rgba(217,119,6,0.2);border-radius:var(--radius);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:0.80rem;font-weight:700;color:var(--warning);">SRV-2026-0044</div>
+              <div style="font-size:0.72rem;color:#92400E;">Lawyer review due 30/06</div>
+            </div>
+            <span class="badge badge-warning">45h left</span>
+          </div>
+
+          <div style="background:var(--ivory);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:0.80rem;font-weight:600;color:var(--text);">3 matters — no issues</div>
+              <div style="font-size:0.72rem;color:var(--muted);">All within SLA · No action required</div>
+            </div>
+            <span class="badge badge-success">On track</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  <!-- end app-main -->
+
+</div>
+<!-- end app-shell -->
+
+</body>
+</html>

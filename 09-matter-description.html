@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Describe Your Situation</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--ivory); }
+
+/* ─── CALM HEADER ─── */
+.describe-hero {
+  background: var(--navy);
+  padding: 48px 32px 40px;
+  text-align: center;
+  position: relative;
+}
+.describe-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.describe-step-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.describe-hero h1 {
+  font-size: 2.1rem;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  max-width: 640px;
+  margin: 0 auto 14px;
+}
+
+.describe-hero p {
+  font-size: 0.98rem;
+  color: rgba(255,255,255,0.6);
+  max-width: 540px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ─── MAIN LAYOUT ─── */
+.describe-shell {
+  max-width: 980px;
+  margin: -24px auto 0;
+  padding: 0 32px 56px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* ─── MAIN WRITING CARD ─── */
+.write-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.write-card-header {
+  padding: 24px 28px 0;
+}
+
+.write-card-label {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.write-card-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+  line-height: 1.55;
+}
+
+/* The big textarea */
+.write-area-wrap {
+  padding: 0 28px;
+  position: relative;
+}
+
+.write-area {
+  width: 100%;
+  min-height: 220px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  font-size: 0.98rem;
+  font-family: inherit;
+  line-height: 1.7;
+  color: var(--text);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+  background: #FCFCFB;
+}
+.write-area:focus { border-color: var(--navy); background: #fff; }
+.write-area::placeholder { color: #9CA3AF; }
+
+.write-area-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.write-privacy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ─── EXAMPLE CHIPS ─── */
+.chips-section {
+  padding: 22px 28px 6px;
+}
+
+.chips-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  border-radius: 24px;
+  padding: 9px 16px;
+  font-size: 0.80rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+.chip:hover {
+  border-color: var(--navy);
+  background: var(--navy-05);
+}
+.chip-icon { font-size: 0.92rem; }
+.chip-plus {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* ─── STRUCTURED NUDGES ─── */
+.nudges-section {
+  padding: 22px 28px;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  background: #FCFCFB;
+}
+
+.nudges-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.nudges-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.nudges-sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.nudges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.nudge-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--white);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.nudge-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--gold-10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.nudge-body { flex: 1; }
+
+.nudge-q {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 2px;
+}
+
+.nudge-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.nudge-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-family: inherit;
+  outline: none;
+  color: var(--text);
+}
+.nudge-input:focus { border-color: var(--navy); }
+
+.nudge-optional {
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: var(--ivory);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ─── UPLOAD ─── */
+.upload-section {
+  padding: 22px 28px;
+  border-top: 1px solid var(--border);
+}
+
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--ivory);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: center;
+}
+.upload-zone:hover { border-color: var(--navy); background: var(--navy-05); }
+
+.upload-icon-box {
+  width: 48px;
+  height: 48px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.upload-text-block { text-align: left; }
+
+.upload-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 3px;
+}
+
+.upload-hint {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* Uploaded file chips */
+.uploaded-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.file-chip-icon { font-size: 0.9rem; }
+.file-chip-size { color: var(--muted); font-size: 0.72rem; }
+.file-chip-x { color: var(--muted); cursor: pointer; margin-left: 4px; font-weight: 700; }
+
+/* ─── TRUST NOTE ─── */
+.trust-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--gold-10);
+  border: 1px solid var(--gold-20);
+  border-radius: var(--radius-lg);
+  padding: 16px 22px;
+  margin-top: 20px;
+}
+
+.trust-note-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--navy);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.trust-note-text {
+  font-size: 0.84rem;
+  color: #5C4D1E;
+  line-height: 1.55;
+}
+.trust-note-text strong { color: #4A3D10; }
+
+/* ─── CTA FOOTER ─── */
+.cta-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  gap: 16px;
+}
+
+.cta-reassure {
+  font-size: 0.80rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-width: 380px;
+}
+
+.cta-reassure strong { color: var(--navy); }
+
+/* UPL-safe framing note */
+.upl-note {
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 22px;
+  line-height: 1.6;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 09 — Client Matter-Description Page (the most important screen).</strong> Where a non-expert client describes their situation in their own words. Free-text box + example chips (beat blank-page paralysis) + gentle structured nudges + file upload on-ramp + trust note. CTA leads into intake where the USER confirms the document — the tool guides, never tells them what they legally "need" (UPL-safe).
+  <span style="margin-left:auto;white-space:nowrap;"><a href="01-landing.html" style="color:#92400E;">← Landing</a> · <a href="02-intake.html" style="color:#92400E;">Next: Intake →</a></span>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);">
+    Step 1 — Tell us what you need
+  </div>
+  <div class="topnav-actions">
+    <span style="font-size:0.78rem;color:rgba(255,255,255,0.45);">No account needed yet</span>
+    <a href="#" class="btn btn-ghost btn-sm">Sign in</a>
+  </div>
+</nav>
+
+<!-- CALM HERO -->
+<div class="describe-hero">
+  <div class="describe-step-tag">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    Start here · Step 1 of your document
+  </div>
+  <h1>Tell us what you're trying to do</h1>
+  <p>Describe your situation in plain English — no legal jargon required. We'll help you turn it into the right document. Take your time; there are no wrong answers.</p>
+</div>
+
+<!-- MAIN -->
+<div class="describe-shell">
+
+  <div class="write-card">
+
+    <!-- WRITING AREA -->
+    <div class="write-card-header">
+      <div class="write-card-label">Describe your situation in your own words</div>
+      <div class="write-card-sub">The more you tell us, the better we can help. Don't worry about getting it perfect — you can add detail as you go.</div>
+    </div>
+
+    <div class="write-area-wrap">
+      <textarea class="write-area" placeholder="For example: tell us what you're trying to do, who's involved, the outcome you want, and any deadline.
+
+• What you're trying to do — e.g. protect confidential information before a meeting, sell a business, set up a will…
+• Who's involved — the other people or companies (their names if you have them)
+• The outcome you want — what 'done' looks like for you
+• Any deadline — when you need this by"></textarea>
+      <div class="write-area-footer">
+        <div class="write-privacy">
+          🔒 Everything you write is private and encrypted. We never share it.
+        </div>
+        <div>0 / 4,000 characters</div>
+      </div>
+    </div>
+
+    <!-- EXAMPLE CHIPS -->
+    <div class="chips-section">
+      <div class="chips-label">
+        💡 Not sure where to start? Tap an example to fill the box
+      </div>
+      <div class="chips-row">
+        <a href="#" class="chip">
+          <span class="chip-plus">+</span>
+          <span class="chip-icon">🤝</span>
+          I'm signing an NDA before sharing my business plan
+        </a>
+        <a href="#" class="chip">
+          <span class="chip-plus">+</span>
+          <span class="chip-icon">📜</span>
+          I need a will leaving everything to my spouse and kids
+        </a>
+        <a href="#" class="chip">
+          <span class="chip-plus">+</span>
+          <span class="chip-icon">🏢</span>
+          I'm hiring a contractor and need a services agreement
+        </a>
+        <a href="#" class="chip">
+          <span class="chip-plus">+</span>
+          <span class="chip-icon">🏠</span>
+          I'm buying a property and need the contract reviewed
+        </a>
+        <a href="#" class="chip">
+          <span class="chip-plus">+</span>
+          <span class="chip-icon">🤝</span>
+          Two of us are starting a company together
+        </a>
+        <a href="#" class="chip">
+          <span class="chip-plus">+</span>
+          <span class="chip-icon">🔑</span>
+          I'm leasing a commercial space for my shop
+        </a>
+      </div>
+    </div>
+
+    <!-- STRUCTURED NUDGES -->
+    <div class="nudges-section">
+      <div class="nudges-header">
+        <div class="nudges-title">A few gentle prompts (optional)</div>
+        <div class="nudges-sub">Fill in what you know — skip anything you're unsure of</div>
+      </div>
+      <div class="nudges-grid">
+
+        <div class="nudge-item">
+          <div class="nudge-icon">👥</div>
+          <div class="nudge-body">
+            <div class="nudge-q">Who's involved?</div>
+            <div class="nudge-hint">The other people or companies (names if you have them)</div>
+            <input type="text" class="nudge-input" placeholder="e.g. my company and a potential investor">
+          </div>
+        </div>
+
+        <div class="nudge-item">
+          <div class="nudge-icon">🎯</div>
+          <div class="nudge-body">
+            <div class="nudge-q">What's the goal?</div>
+            <div class="nudge-hint">What you want this document to achieve</div>
+            <input type="text" class="nudge-input" placeholder="e.g. keep our discussions confidential">
+          </div>
+        </div>
+
+        <div class="nudge-item">
+          <div class="nudge-icon">⏱️</div>
+          <div class="nudge-body">
+            <div class="nudge-q">Any timeframe?</div>
+            <div class="nudge-hint">When you need this by, if there's a deadline</div>
+            <input type="text" class="nudge-input" placeholder="e.g. before our meeting next Friday">
+          </div>
+        </div>
+
+        <div class="nudge-item">
+          <div class="nudge-icon">📍</div>
+          <div class="nudge-body">
+            <div class="nudge-q">Where are you?</div>
+            <div class="nudge-hint">Your state helps us apply the right law</div>
+            <select class="nudge-input">
+              <option>Select your state…</option>
+              <option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option>
+              <option>SA</option><option>TAS</option><option>ACT</option><option>NT</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="upload-section">
+      <div class="chips-label" style="margin-bottom:12px;">📎 Add anything you already have</div>
+      <div class="upload-zone">
+        <div class="upload-icon-box">⬆️</div>
+        <div class="upload-text-block">
+          <div class="upload-title">Drop files here or click to upload</div>
+          <div class="upload-hint">Emails, term sheets, prior documents, letters — anything that gives us context. PDF, DOCX, images. Up to 25MB each.</div>
+        </div>
+      </div>
+
+      <!-- Example uploaded files -->
+      <div class="uploaded-files">
+        <div class="file-chip">
+          <span class="file-chip-icon">📄</span>
+          Heads of Agreement (draft).pdf
+          <span class="file-chip-size">412 KB</span>
+          <span class="file-chip-x">×</span>
+        </div>
+        <div class="file-chip">
+          <span class="file-chip-icon">✉️</span>
+          Email from investor 24-06.eml
+          <span class="file-chip-size">38 KB</span>
+          <span class="file-chip-x">×</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TRUST NOTE -->
+  <div class="trust-note">
+    <div class="trust-note-icon">⚖️</div>
+    <div class="trust-note-text">
+      <strong>Real Australian lawyers can review and sign off.</strong> Once we've drafted your document, you can have a qualified panel solicitor review it, suggest changes, or sign it on their firm's letterhead — your choice. You're never on your own.
+    </div>
+  </div>
+
+  <!-- CTA FOOTER -->
+  <div class="cta-footer">
+    <div class="cta-reassure">
+      <strong>Next:</strong> based on what you've told us, we'll suggest the right document type — and you confirm what you'd like to create. You stay in control.
+    </div>
+    <a href="02-intake.html" class="btn btn-gold btn-lg">Continue — we'll suggest the right document →</a>
+  </div>
+
+  <!-- UPL-SAFE FRAMING -->
+  <div class="upl-note">
+    Volt Legal is a document-drafting tool, not a law firm, and this is not legal advice. We help you create documents and suggest options — you decide what's right for you. For advice on your specific circumstances, you can engage one of our independent panel solicitors.
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · Describe Your Situation</div>
+  <div>Private &amp; encrypted · Tool, not advice · <a href="#">How this works</a></div>
+</footer>
+
+</body>
+</html>

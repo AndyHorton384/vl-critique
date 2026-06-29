@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Escrow &amp; Settlement</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--ivory); }
+
+.escrow-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ─── MATTER HERO (CONVEYANCING CONTEXT) ─── */
+.escrow-hero {
+  background: var(--navy);
+  padding: 24px 32px;
+  border-bottom: 3px solid var(--gold);
+}
+
+.escrow-hero-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.escrow-hero-title {
+  font-size: 1.35rem;
+  font-weight: 300;
+  color: #fff;
+  margin-bottom: 5px;
+}
+
+.escrow-hero-meta {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.5);
+}
+
+.escrow-hero-amount {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.escrow-amount-value {
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: -0.02em;
+}
+
+.escrow-amount-label {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.45);
+  text-align: right;
+}
+
+/* ─── FLOW STEPS ─── */
+.flow-steps-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.flow-steps {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+
+.flow-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  right: -50%;
+  height: 2px;
+  z-index: 0;
+}
+
+.flow-step.done:not(:last-child)::after { background: var(--success); }
+.flow-step.active:not(:last-child)::after { background: var(--border); background: linear-gradient(90deg, var(--gold) 0%, var(--border) 100%); }
+.flow-step.pending:not(:last-child)::after { background: var(--border); }
+
+.flow-node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  z-index: 1;
+  position: relative;
+}
+
+.flow-node.done    { background: var(--success); border: 2px solid var(--success); }
+.flow-node.active  { background: var(--gold); border: 2px solid var(--gold); box-shadow: 0 0 0 4px var(--gold-10); }
+.flow-node.pending { background: var(--white); border: 2px solid var(--border); }
+
+.flow-step-label {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.flow-step.done    .flow-step-label { color: var(--success); }
+.flow-step.active  .flow-step-label { color: #8B6914; }
+.flow-step.pending .flow-step-label { color: var(--muted); }
+
+.flow-step-sub {
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 3px;
+}
+
+/* ─── FUND ACCOUNT (active step) ─── */
+.fund-card {
+  background: var(--white);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.fund-card::before {
+  content: 'CURRENT STEP';
+  position: absolute;
+  top: -1px; left: 24px;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 0.60rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: 0 0 6px 6px;
+}
+
+.fund-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 6px;
+  margin-top: 8px;
+}
+
+.fund-card-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 24px;
+  line-height: 1.55;
+}
+
+.account-details-box {
+  background: var(--ivory);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.account-details-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.account-field:last-child { border-bottom: none; }
+
+.account-field-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.account-field-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+  font-family: 'Courier New', monospace;
+}
+
+.copy-btn {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--gold);
+  cursor: pointer;
+  border: 1px solid var(--gold-20);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--gold-10);
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.amount-to-transfer {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.amount-to-transfer-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 4px;
+}
+
+.amount-to-transfer-value {
+  font-size: 1.8rem;
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: -0.02em;
+}
+
+.amount-to-transfer-ref {
+  text-align: right;
+}
+
+.amount-ref-label {
+  font-size: 0.70rem;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 3px;
+}
+
+.amount-ref-value {
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+}
+
+.confirm-transfer-note {
+  background: var(--info-bg);
+  border: 1px solid rgba(37,99,235,0.2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 0.78rem;
+  color: #1E40AF;
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+/* ─── CONDITIONS ─── */
+.conditions-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.condition-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.condition-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.condition-item:last-child { border-bottom: none; }
+
+.condition-status {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.condition-status.met { background: var(--success-bg); color: var(--success); }
+.condition-status.pending { background: #F3F4F6; color: #9CA3AF; border: 1px solid var(--border); }
+.condition-status.required { background: var(--warning-bg); color: var(--warning); }
+
+.condition-body {}
+
+.condition-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.condition-detail {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.condition-action {
+  margin-top: 6px;
+}
+
+/* ─── SIDEBAR ─── */
+.escrow-summary-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.escrow-summary-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.escrow-sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.escrow-sum-row:last-child { border-bottom: none; }
+
+.escrow-sum-label { font-size: 0.75rem; color: var(--muted); }
+.escrow-sum-value { font-size: 0.78rem; font-weight: 600; color: var(--text); text-align: right; }
+
+/* Status pill */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.status-pill.awaiting-funds { background: var(--warning-bg); color: var(--warning); }
+.status-pill.funded { background: var(--success-bg); color: var(--success); }
+.status-pill.pending { background: #F3F4F6; color: var(--muted); }
+
+/* Release button */
+.release-btn-area {
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: center;
+}
+
+.release-btn-area p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 06 — Escrow &amp; Settlement (Conveyancing context).</strong> Four-step flow: Create Escrow → Fund Account (active) → Set Conditions → Release. Shows account details to fund, escrow reference, conditions checklist, and release gate. Applies to conveyancing / property matters with a settlement component.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="05-review-status.html" style="color:#92400E;">← Review Status</a> · <a href="07-signing.html" style="color:#92400E;">Next: Signing →</a></span>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);">
+    Escrow &amp; Settlement · ESC-2026-0031
+  </div>
+  <div class="topnav-actions">
+    <a href="#" class="btn btn-ghost btn-sm">My matters</a>
+    <a href="#" class="btn btn-gold btn-sm">Get help</a>
+  </div>
+</nav>
+
+<!-- ESCROW HERO -->
+<div class="escrow-hero">
+  <div class="escrow-hero-inner">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);">Escrow · ESC-2026-0031</span>
+        <span class="status-pill awaiting-funds">⏳ Awaiting Funds</span>
+      </div>
+      <div class="escrow-hero-title">Property Settlement — 42 Wentworth Avenue, Sydney NSW 2000</div>
+      <div class="escrow-hero-meta">Contract of Sale · Conveyancing · Settlement date: 15/07/2026 · Solicitor: Ms S. Johnson</div>
+    </div>
+    <div class="escrow-hero-amount">
+      <div class="escrow-amount-value">A$1,250,000</div>
+      <div class="escrow-amount-label">Total escrow amount</div>
+    </div>
+  </div>
+</div>
+
+<div class="escrow-shell">
+
+  <!-- MAIN -->
+  <div>
+
+    <!-- FLOW STEPS -->
+    <div class="flow-steps-card">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--muted);margin-bottom:24px;">Settlement Flow</div>
+      <div class="flow-steps">
+
+        <div class="flow-step done">
+          <div class="flow-node done">✓</div>
+          <div class="flow-step-label">Create<br>Escrow</div>
+          <div class="flow-step-sub">14/06/2026</div>
+        </div>
+
+        <div class="flow-step active">
+          <div class="flow-node active">💰</div>
+          <div class="flow-step-label">Fund<br>Account</div>
+          <div class="flow-step-sub">Transfer now</div>
+        </div>
+
+        <div class="flow-step pending">
+          <div class="flow-node pending" style="font-size:0.9rem;">📋</div>
+          <div class="flow-step-label">Set<br>Conditions</div>
+          <div class="flow-step-sub">After funding</div>
+        </div>
+
+        <div class="flow-step pending">
+          <div class="flow-node pending" style="font-size:0.9rem;">🔓</div>
+          <div class="flow-step-label">Release<br>Funds</div>
+          <div class="flow-step-sub">Settlement day</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ACTIVE STEP: FUND ACCOUNT -->
+    <div class="fund-card">
+      <div class="fund-card-title">Step 2 — Fund the Escrow Account</div>
+      <div class="fund-card-desc">Transfer the full settlement amount to the escrow account below. Use your unique reference number so funds are matched automatically. Funds will be held in a trust-equivalent account until all settlement conditions are met.</div>
+
+      <!-- Amount to transfer -->
+      <div class="amount-to-transfer">
+        <div>
+          <div class="amount-to-transfer-label">Transfer exactly</div>
+          <div class="amount-to-transfer-value">A$1,250,000.00</div>
+        </div>
+        <div class="amount-to-transfer-ref">
+          <div class="amount-ref-label">Your reference number</div>
+          <div class="amount-ref-value">ESC-2026-0031-BUY</div>
+        </div>
+      </div>
+
+      <!-- Bank details -->
+      <div class="account-details-box">
+        <div class="account-details-title">
+          <span>Escrow Account Details</span>
+          <span style="font-size:0.68rem;color:var(--success);font-weight:600;">🔒 Verified trust account</span>
+        </div>
+        <div class="account-field">
+          <span class="account-field-label">Bank</span>
+          <div class="account-field-value">ANZ <span style="font-size:0.70rem;color:var(--muted);font-family:inherit;font-weight:400;">(ANZ Bank Australia)</span></div>
+        </div>
+        <div class="account-field">
+          <span class="account-field-label">Account name</span>
+          <div class="account-field-value">Volt Legal Trust Account</div>
+        </div>
+        <div class="account-field">
+          <span class="account-field-label">BSB</span>
+          <div class="account-field-value">013-497 <button class="copy-btn">Copy</button></div>
+        </div>
+        <div class="account-field">
+          <span class="account-field-label">Account number</span>
+          <div class="account-field-value">8001 16319 <button class="copy-btn">Copy</button></div>
+        </div>
+        <div class="account-field">
+          <span class="account-field-label">Reference (REQUIRED)</span>
+          <div class="account-field-value" style="color:var(--gold);">ESC-2026-0031-BUY <button class="copy-btn">Copy</button></div>
+        </div>
+        <div class="account-field">
+          <span class="account-field-label">Amount</span>
+          <div class="account-field-value" style="font-size:1.05rem;">A$1,250,000.00 <button class="copy-btn">Copy</button></div>
+        </div>
+      </div>
+
+      <div class="confirm-transfer-note">
+        ℹ️ <strong>Important:</strong> You <em>must</em> use the reference number <strong>ESC-2026-0031-BUY</strong> exactly as shown. Funds received without this reference will be returned. Allow 1–2 business days for OSKO transfers to reflect. RTGS same-day transfers must be initiated before 3:00pm AEST.
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-primary">I've completed the transfer →</button>
+        <button class="btn btn-outline">Download transfer instructions (PDF)</button>
+      </div>
+    </div>
+
+    <!-- CONDITIONS CHECKLIST -->
+    <div class="conditions-card">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Settlement Conditions</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:18px;">All conditions must be met before funds can be released. This checklist updates automatically as conditions are satisfied.</div>
+
+      <ul class="condition-list">
+
+        <li class="condition-item">
+          <div class="condition-status met">✓</div>
+          <div class="condition-body">
+            <div class="condition-name">Contract of Sale executed (both parties)</div>
+            <div class="condition-detail">Contract dated 14/06/2026 · Signed by both purchaser and vendor · Verified by Ms S. Johnson</div>
+          </div>
+        </li>
+
+        <li class="condition-item">
+          <div class="condition-status met">✓</div>
+          <div class="condition-body">
+            <div class="condition-name">Building &amp; pest inspection completed</div>
+            <div class="condition-detail">Inspection report dated 18/06/2026 · No material defects identified · Condition satisfied</div>
+          </div>
+        </li>
+
+        <li class="condition-item">
+          <div class="condition-status met">✓</div>
+          <div class="condition-body">
+            <div class="condition-name">Finance approval received</div>
+            <div class="condition-detail">NAB home loan approval letter received 20/06/2026 · Loan amount A$937,500 · LVR 75%</div>
+          </div>
+        </li>
+
+        <li class="condition-item">
+          <div class="condition-status required">⏳</div>
+          <div class="condition-body">
+            <div class="condition-name">Escrow funded — full settlement amount</div>
+            <div class="condition-detail">A$1,250,000 transfer required to ESC trust account · Reference: ESC-2026-0031-BUY · Not yet received</div>
+            <div class="condition-action">
+              <span class="badge badge-warning">Action required by you</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="condition-item">
+          <div class="condition-status pending">4</div>
+          <div class="condition-body">
+            <div class="condition-name">Title search — clear of encumbrances</div>
+            <div class="condition-detail">NSW Land Registry title search to confirm clear title · Pending funding · Solicitor will complete 10 days before settlement</div>
+          </div>
+        </li>
+
+        <li class="condition-item">
+          <div class="condition-status pending">5</div>
+          <div class="condition-body">
+            <div class="condition-name">PEXA / electronic settlement initiated</div>
+            <div class="condition-detail">PEXA workspace creation pending · Settlement date 15/07/2026 · Solicitor will initiate 5 business days before</div>
+          </div>
+        </li>
+
+        <li class="condition-item">
+          <div class="condition-status pending">6</div>
+          <div class="condition-body">
+            <div class="condition-name">Release authorised by both parties</div>
+            <div class="condition-detail">Purchaser and vendor must both authorise release on settlement day · Requires e-signature from both</div>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div>
+
+    <!-- ESCROW SUMMARY -->
+    <div class="escrow-summary-card">
+      <div class="escrow-summary-title">Escrow Summary</div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Reference</span>
+        <span class="escrow-sum-value">ESC-2026-0031</span>
+      </div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Status</span>
+        <span class="escrow-sum-value"><span class="status-pill awaiting-funds" style="font-size:0.68rem;">Awaiting Funds</span></span>
+      </div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Total amount</span>
+        <span class="escrow-sum-value" style="color:var(--navy);font-size:0.92rem;">A$1,250,000</span>
+      </div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Received</span>
+        <span class="escrow-sum-value" style="color:var(--danger);">A$0.00</span>
+      </div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Outstanding</span>
+        <span class="escrow-sum-value">A$1,250,000</span>
+      </div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Settlement date</span>
+        <span class="escrow-sum-value">15/07/2026</span>
+      </div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Conditions met</span>
+        <span class="escrow-sum-value">3 of 6</span>
+      </div>
+      <div class="escrow-sum-row">
+        <span class="escrow-sum-label">Trust account</span>
+        <span class="escrow-sum-value">ANZ 013-497 / 8001 16319</span>
+      </div>
+    </div>
+
+    <!-- TIMELINE TO SETTLEMENT -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;">
+      <div class="escrow-summary-title">Days to Settlement</div>
+      <div style="text-align:center;padding:16px 0;">
+        <div style="font-size:3rem;font-weight:300;color:var(--navy);letter-spacing:-0.04em;">17</div>
+        <div style="font-size:0.75rem;color:var(--muted);">calendar days · 12 business days</div>
+        <div style="margin-top:12px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:55%;background:var(--gold);border-radius:3px;"></div>
+        </div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-top:6px;">55% of time elapsed since contract</div>
+      </div>
+    </div>
+
+    <!-- PARTIES -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;">
+      <div class="escrow-summary-title">Parties</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="width:32px;height:32px;background:var(--success-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:var(--success);flex-shrink:0;">P</div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;color:var(--navy);">Purchaser</div>
+            <div style="font-size:0.72rem;color:var(--muted);">Andrew Horton · andrew@voltcapital.asia</div>
+            <span class="badge badge-success" style="font-size:0.65rem;margin-top:4px;">Confirmed</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="width:32px;height:32px;background:var(--warning-bg);border-radius:50%;display:flex;align-items:center;justify-content:function0.8rem;font-weight:700;color:var(--warning);flex-shrink:0;font-size:0.8rem;">V</div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;color:var(--navy);">Vendor</div>
+            <div style="font-size:0.72rem;color:var(--muted);">[Vendor Name] · solicitor@vendorlaw.com.au</div>
+            <span class="badge badge-warning" style="font-size:0.65rem;margin-top:4px;">Awaiting confirmation</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="width:32px;height:32px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--gold);flex-shrink:0;">S</div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;color:var(--navy);">Solicitor</div>
+            <div style="font-size:0.72rem;color:var(--muted);">Ms S. Johnson · Volt Legal Panel</div>
+            <span class="badge badge-success" style="font-size:0.65rem;margin-top:4px;">Assigned</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELEASE BUTTON (greyed out until conditions met) -->
+    <div class="release-btn-area">
+      <div style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:6px;">Release Funds</div>
+      <p>Release requires all 6 conditions to be met and both parties to authorise. Currently 3 of 6 conditions met — release gate not yet open.</p>
+      <button class="btn btn-outline" style="width:100%;justify-content:center;opacity:0.5;cursor:not-allowed;" disabled>Release funds (3/6 conditions met)</button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · Escrow &amp; Settlement · ESC-2026-0031</div>
+  <div>Trust account managed by Volt Legal · AUSTRAC compliant · <a href="#">Terms</a></div>
+</footer>
+
+</body>
+</html>

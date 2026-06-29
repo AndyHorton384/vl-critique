@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Execution &amp; E-Signature</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--ivory); }
+
+.signing-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ─── HERO ─── */
+.signing-hero {
+  background: var(--navy);
+  padding: 24px 32px;
+}
+
+.signing-hero-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.signing-hero-title {
+  font-size: 1.35rem;
+  font-weight: 300;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.signing-hero-meta {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.5);
+}
+
+/* ─── EXECUTION GUIDE ─── */
+.execution-guide-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.execution-guide-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.execution-type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.execution-type-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.execution-type-card.selected {
+  border-color: var(--navy);
+  background: var(--navy-05);
+}
+
+.execution-type-card:hover:not(.selected) { border-color: var(--muted); }
+
+.execution-type-icon { font-size: 1.2rem; margin-bottom: 6px; }
+
+.execution-type-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.execution-type-desc {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.execution-type-law {
+  font-size: 0.68rem;
+  color: var(--gold);
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* ─── EXECUTION BLOCK ─── */
+.execution-block-preview {
+  background: var(--ivory);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 0.85rem;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.execution-block-label {
+  font-family: inherit;
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'Inter', system-ui;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exec-block-inner {
+  border: 1px solid #CCC;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.exec-block-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.exec-signatory {
+  padding: 20px 24px;
+  border-right: 1px solid #CCC;
+  min-height: 180px;
+}
+
+.exec-signatory:last-child { border-right: none; }
+
+.exec-sig-header {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #333;
+  border-bottom: 1px solid #DDD;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  font-family: 'Inter', system-ui;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.exec-field-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+.exec-field-label {
+  font-size: 0.72rem;
+  color: #666;
+  font-family: 'Inter', system-ui;
+  margin-bottom: 2px;
+}
+
+.exec-line {
+  border-bottom: 1px solid #333;
+  min-width: 140px;
+  height: 20px;
+  display: block;
+}
+
+.exec-sig-canvas {
+  width: 100%;
+  height: 50px;
+  border: 1px dashed #CCC;
+  border-radius: 4px;
+  background: #FAFAFA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.70rem;
+  color: #999;
+  font-family: 'Inter', system-ui;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: border-color 0.15s;
+}
+
+.exec-sig-canvas:hover { border-color: var(--navy); }
+.exec-sig-canvas.signed { background: #F0FDF4; border-color: var(--success); color: var(--success); }
+
+.exec-name-field {
+  font-style: italic;
+  color: #333;
+  font-size: 0.85rem;
+}
+
+/* ─── SIGNING QUEUE ─── */
+.signing-queue-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.signing-queue-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.signer-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.signer-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.signer-item:last-child { border-bottom: none; }
+
+.signer-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.signer-avatar.signed   { background: var(--success-bg); color: var(--success); border: 2px solid var(--success); }
+.signer-avatar.current  { background: var(--navy); color: var(--gold); border: 2px solid var(--navy); }
+.signer-avatar.pending  { background: #F3F4F6; color: var(--muted); border: 2px solid var(--border); }
+
+.signer-info { flex: 1; }
+
+.signer-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.signer-role {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.signer-status { text-align: right; }
+
+.signer-time {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* ─── SIGN BUTTON AREA ─── */
+.sign-area {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.sign-area-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.sign-pad {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: var(--ivory);
+}
+
+.sign-pad:hover { border-color: var(--navy); background: var(--navy-05); }
+
+.sign-pad-icon { font-size: 1.8rem; }
+
+.sign-pad-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.sign-pad-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.sign-method-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sign-method-btn {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--white);
+}
+
+.sign-method-btn.active {
+  border-color: var(--navy);
+  color: var(--navy);
+  background: var(--navy-05);
+}
+
+.identity-verification {
+  background: var(--info-bg);
+  border: 1px solid rgba(37,99,235,0.2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 0.78rem;
+  color: #1E40AF;
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+
+/* ─── CERTIFICATE PREVIEW ─── */
+.certificate-preview {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+  border-left: 4px solid var(--gold);
+}
+
+/* ─── SIDEBAR ─── */
+.signing-sidebar {}
+
+.sig-detail-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.sig-detail-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sig-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  font-size: 0.78rem;
+}
+.sig-row:last-child { border-bottom: none; }
+
+.sig-row-label { color: var(--muted); }
+.sig-row-value { font-weight: 600; color: var(--text); text-align: right; }
+
+/* Progress ring */
+.sig-progress-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.ring-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.ring-container {
+  position: relative;
+  width: 90px;
+  height: 90px;
+}
+
+.ring-svg {
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 6;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 6;
+  stroke-dasharray: 251.2;
+  stroke-dashoffset: 167.5; /* 1/3 complete */
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s;
+}
+
+.ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ring-num {
+  font-size: 1.3rem;
+  font-weight: 300;
+  color: var(--navy);
+  line-height: 1;
+}
+
+.ring-of {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.ring-detail {
+  margin-top: 12px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 07 — Execution &amp; E-Signature.</strong> Correct execution block (individual vs company / s 127 Corporations Act). Signing queue shows who has signed and who is pending. Signature pad with draw/type/upload options. Identity verification note. Certificate of execution preview.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="06-escrow.html" style="color:#92400E;">← Escrow</a> · <a href="08-matter-dashboard.html" style="color:#92400E;">Next: Firm Dashboard →</a></span>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);">
+    Execution · NDA-2026-0047
+  </div>
+  <div class="topnav-actions">
+    <a href="03-preview.html" class="btn btn-ghost btn-sm">View document</a>
+    <a href="#" class="btn btn-gold btn-sm">Need help?</a>
+  </div>
+</nav>
+
+<!-- SIGNING HERO -->
+<div class="signing-hero">
+  <div class="signing-hero-inner">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--gold);">Execution · NDA-2026-0047</span>
+        <span class="badge" style="background:rgba(245,158,11,0.15);color:#FCD34D;font-size:0.70rem;">1 of 2 signed</span>
+      </div>
+      <div class="signing-hero-title">Mutual Confidentiality Deed — Ready for Your Signature</div>
+      <div class="signing-hero-meta">Volt Capital Asia Pty Ltd ↔ [Counterparty] · Lawyer-reviewed · NSW · Correct execution block generated</div>
+    </div>
+    <div style="flex-shrink:0;">
+      <a href="index.html" class="btn btn-ghost btn-sm">Download draft</a>
+    </div>
+  </div>
+</div>
+
+<div class="signing-shell">
+
+  <!-- MAIN -->
+  <div>
+
+    <!-- EXECUTION GUIDE -->
+    <div class="execution-guide-card">
+      <div class="execution-guide-title">Step 1 — Select Your Execution Method</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;line-height:1.55;">
+        The correct execution block depends on whether you are signing as an <strong>individual</strong> or on behalf of a <strong>company</strong>. Volt Legal generates the appropriate execution clause automatically.
+      </div>
+
+      <div class="execution-type-grid">
+        <div class="execution-type-card selected">
+          <div class="execution-type-icon">🏢</div>
+          <div class="execution-type-name">Company — under s 127</div>
+          <div class="execution-type-desc">Two directors, or a director + company secretary execute. No common seal required. Most common for Pty Ltd companies.</div>
+          <div class="execution-type-law">Corporations Act 2001 (Cth) s 127(1)</div>
+        </div>
+        <div class="execution-type-card">
+          <div class="execution-type-icon">👤</div>
+          <div class="execution-type-name">Individual — in person</div>
+          <div class="execution-type-desc">One signatory, signed in the presence of a witness. Witness must be 18+, not a party to the deed, and sign and print their name.</div>
+          <div class="execution-type-law">General law deed requirements (state-specific)</div>
+        </div>
+      </div>
+
+      <div style="background:var(--success-bg);border:1px solid #BBF7D0;border-radius:var(--radius);padding:12px 16px;font-size:0.78rem;color:#065F46;line-height:1.55;">
+        ✓ <strong>Company execution confirmed:</strong> Execution block generated for Volt Capital Asia Pty Ltd under s 127(1) Corporations Act 2001 (Cth). Two signatories required: (1) Mr Andrew Horton — Director, and (2) a second director or company secretary. Both must sign within the same execution block.
+      </div>
+    </div>
+
+    <!-- EXECUTION BLOCK PREVIEW -->
+    <div class="execution-guide-card">
+      <div class="execution-guide-title">Step 2 — Execution Block (Generated)</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:16px;">The execution block below has been generated by Volt Legal and inserted at the end of your document. Both signatories must complete their respective blocks.</div>
+
+      <div class="execution-block-preview">
+        <div class="execution-block-label">
+          <span>Execution Block — Volt Capital Asia Pty Ltd (Party A)</span>
+          <span class="badge badge-navy" style="font-family:'Inter',system-ui;font-size:0.65rem;">s 127 Corporations Act 2001 (Cth)</span>
+        </div>
+
+        <div class="exec-block-inner">
+          <div style="background:var(--navy);color:#fff;padding:10px 20px;font-family:'Inter',system-ui;font-size:0.75rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;">
+            Executed by VOLT CAPITAL ASIA PTY LTD (ACN 679 210 112) in accordance with section 127(1) of the Corporations Act 2001 (Cth):
+          </div>
+          <div class="exec-block-row">
+            <div class="exec-signatory">
+              <div class="exec-sig-header">Director / Secretary (Signatory 1)</div>
+              <div>
+                <div class="exec-field-label">Signature</div>
+                <div class="exec-sig-canvas signed">✓ Andrew Horton — Signed 28/06/2026 · 11:14am AEST</div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <div class="exec-field-label">Print name</div>
+                <div class="exec-name-field">Andrew Horton</div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <div class="exec-field-label">Title</div>
+                <div class="exec-name-field">Director</div>
+              </div>
+              <div>
+                <div class="exec-field-label">Date</div>
+                <div class="exec-name-field">28 June 2026</div>
+              </div>
+            </div>
+            <div class="exec-signatory">
+              <div class="exec-sig-header">Director / Secretary (Signatory 2)</div>
+              <div>
+                <div class="exec-field-label">Signature</div>
+                <div class="exec-sig-canvas" style="cursor:pointer;">Click to sign here</div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <div class="exec-field-label">Print name</div>
+                <div class="exec-line"></div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <div class="exec-field-label">Title</div>
+                <div class="exec-line"></div>
+              </div>
+              <div>
+                <div class="exec-field-label">Date</div>
+                <div class="exec-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN YOUR BLOCK -->
+    <div class="sign-area">
+      <div class="sign-area-title">Step 3 — Complete Your Signature Block</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;line-height:1.55;">You are signing as the <strong>second signatory</strong> (Director / Company Secretary) for <strong>Volt Capital Asia Pty Ltd</strong>. Mr Andrew Horton has already signed as the first director.</div>
+
+      <div class="sign-method-row">
+        <div class="sign-method-btn active">✏️ Draw signature</div>
+        <div class="sign-method-btn">Aa Type signature</div>
+        <div class="sign-method-btn">📁 Upload image</div>
+      </div>
+
+      <div class="identity-verification">
+        🔐 <strong>Identity verification:</strong> Your signature will be cryptographically timestamped and linked to your verified email address. For Tier 3 (Signed on Letterhead) matters, the panel solicitor's DocuSign certificate is attached to the final document. Audit trail retained for 7 years.
+      </div>
+
+      <div class="sign-pad">
+        <div class="sign-pad-icon">✍️</div>
+        <div class="sign-pad-text">Draw your signature here</div>
+        <div class="sign-pad-hint">Click and drag to sign · Click "Clear" to restart</div>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
+        <div class="form-group" style="flex:1;margin:0;">
+          <label class="form-label">Print full name</label>
+          <input type="text" class="form-control" placeholder="Full legal name">
+        </div>
+        <div class="form-group" style="flex:1;margin:0;">
+          <label class="form-label">Title</label>
+          <input type="text" class="form-control" placeholder="Director / Company Secretary">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <a href="index.html" class="btn btn-primary btn-lg">Apply signature &amp; finalise →</a>
+        <a href="#" class="btn btn-outline">Clear</a>
+      </div>
+
+      <div style="font-size:0.70rem;color:var(--muted);margin-top:12px;line-height:1.5;">By signing, you confirm you are authorised to execute on behalf of Volt Capital Asia Pty Ltd and agree that this electronic signature has the same legal effect as a handwritten signature under the <em>Electronic Transactions Act 1999 (Cth)</em>.</div>
+    </div>
+
+    <!-- CERTIFICATE PREVIEW -->
+    <div class="certificate-preview">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:0.88rem;font-weight:700;color:var(--navy);">🏅 Certificate of Execution</div>
+        <span class="badge badge-warning">Pending — 1 signature remaining</span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+        On completion of all signatures, Volt Legal will issue a <strong>Certificate of Execution</strong> containing: document SHA-256 hash, signing timestamps (AEST), signatory identities, IP addresses, and the audit trail. This certificate is attached to the final executed PDF.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="signing-sidebar">
+
+    <!-- SIGNING PROGRESS RING -->
+    <div class="sig-progress-ring">
+      <div class="ring-label">Signing Progress</div>
+      <div class="ring-container">
+        <svg class="ring-svg" width="90" height="90" viewBox="0 0 90 90">
+          <circle class="ring-bg" cx="45" cy="45" r="38"/>
+          <circle class="ring-fill" cx="45" cy="45" r="38"/>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-num">1<span style="font-size:0.9rem;color:var(--muted);">/2</span></div>
+          <div class="ring-of">signed</div>
+        </div>
+      </div>
+      <div class="ring-detail">1 signature received · 1 remaining</div>
+    </div>
+
+    <!-- SIGNING QUEUE -->
+    <div class="signing-queue-card">
+      <div class="signing-queue-title">Signing Queue</div>
+      <ul class="signer-list">
+
+        <!-- Party A, Signer 1 - SIGNED -->
+        <li class="signer-item">
+          <div class="signer-avatar signed">AH</div>
+          <div class="signer-info">
+            <div class="signer-name">Mr Andrew Horton</div>
+            <div class="signer-role">Director · Volt Capital Asia Pty Ltd (Party A)</div>
+          </div>
+          <div class="signer-status">
+            <span class="badge badge-success">Signed</span>
+            <div class="signer-time">28/06 · 11:14am</div>
+          </div>
+        </li>
+
+        <!-- Party A, Signer 2 - CURRENT -->
+        <li class="signer-item">
+          <div class="signer-avatar current">KW</div>
+          <div class="signer-info">
+            <div class="signer-name">Mr Kevin Wright</div>
+            <div class="signer-role">Company Secretary · Volt Capital Asia Pty Ltd (Party A)</div>
+          </div>
+          <div class="signer-status">
+            <span class="badge badge-warning">Your turn</span>
+            <div class="signer-time">Awaiting</div>
+          </div>
+        </li>
+
+        <!-- Party B, Signer 1 - PENDING -->
+        <li class="signer-item">
+          <div class="signer-avatar pending">CP</div>
+          <div class="signer-info">
+            <div class="signer-name">[Counterparty Director]</div>
+            <div class="signer-role">Director · [Counterparty Entity] (Party B)</div>
+          </div>
+          <div class="signer-status">
+            <span class="badge badge-neutral">Pending</span>
+            <div class="signer-time">After Party A</div>
+          </div>
+        </li>
+
+        <!-- Party B, Signer 2 - PENDING -->
+        <li class="signer-item">
+          <div class="signer-avatar pending">—</div>
+          <div class="signer-info">
+            <div class="signer-name">[Counterparty Director 2]</div>
+            <div class="signer-role">Director / Secretary · [Counterparty Entity] (Party B)</div>
+          </div>
+          <div class="signer-status">
+            <span class="badge badge-neutral">Pending</span>
+            <div class="signer-time">After Party A</div>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+
+    <!-- DETAILS -->
+    <div class="sig-detail-card">
+      <div class="sig-detail-title">Signing Details</div>
+      <div class="sig-row">
+        <span class="sig-row-label">Document</span>
+        <span class="sig-row-value">Mutual NDA</span>
+      </div>
+      <div class="sig-row">
+        <span class="sig-row-label">Execution method</span>
+        <span class="sig-row-value">s 127 (company)</span>
+      </div>
+      <div class="sig-row">
+        <span class="sig-row-label">E-signature validity</span>
+        <span class="sig-row-value">Electronic Transactions Act 1999 (Cth)</span>
+      </div>
+      <div class="sig-row">
+        <span class="sig-row-label">Audit trail</span>
+        <span class="sig-row-value">7 year retention</span>
+      </div>
+      <div class="sig-row">
+        <span class="sig-row-label">Completed doc</span>
+        <span class="sig-row-value">PDF + DOCX issued</span>
+      </div>
+      <div class="sig-row">
+        <span class="sig-row-label">Certificate</span>
+        <span class="sig-row-value">Issued on completion</span>
+      </div>
+    </div>
+
+    <!-- WHAT HAPPENS NEXT -->
+    <div style="background:var(--ivory);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">After all signatures</div>
+      <ol style="list-style:none;display:flex;flex-direction:column;gap:9px;">
+        <li style="font-size:0.78rem;color:var(--muted);display:flex;gap:8px;">
+          <span style="color:var(--navy);font-weight:700;flex-shrink:0;">1.</span>
+          Final executed PDF + DOCX emailed to all parties
+        </li>
+        <li style="font-size:0.78rem;color:var(--muted);display:flex;gap:8px;">
+          <span style="color:var(--navy);font-weight:700;flex-shrink:0;">2.</span>
+          Certificate of Execution attached
+        </li>
+        <li style="font-size:0.78rem;color:var(--muted);display:flex;gap:8px;">
+          <span style="color:var(--navy);font-weight:700;flex-shrink:0;">3.</span>
+          Matter marked EXECUTED in your matter portal
+        </li>
+        <li style="font-size:0.78rem;color:var(--muted);display:flex;gap:8px;">
+          <span style="color:var(--navy);font-weight:700;flex-shrink:0;">4.</span>
+          Copy retained for 7 years (regulatory requirement)
+        </li>
+      </ol>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · E-Signature · Electronic Transactions Act 1999 (Cth)</div>
+  <div>Signatures legally binding · Audit trail retained · <a href="#">Security policy</a></div>
+</footer>
+
+</body>
+</html>

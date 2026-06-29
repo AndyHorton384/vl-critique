@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Panel Solicitor Login</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy);
+}
+
+/* ─── SPLIT LAYOUT ─── */
+.login-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  min-height: 100vh;
+}
+
+/* ─── LEFT BRAND PANEL ─── */
+.login-brand-panel {
+  background: var(--navy);
+  padding: 56px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-brand-panel::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, var(--gold), transparent);
+}
+
+.login-brand-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-bolt {
+  width: 40px;
+  height: 40px;
+  background: var(--gold);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-bolt svg { width: 20px; height: 20px; fill: var(--navy); }
+
+.login-brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.login-brand-portal {
+  font-size: 0.68rem;
+  color: var(--gold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.login-brand-mid {}
+
+.login-portal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(184,160,76,0.12);
+  border: 1px solid var(--gold-20);
+  color: var(--gold);
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+
+.login-brand-headline {
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-bottom: 18px;
+  max-width: 420px;
+}
+.login-brand-headline em { font-style: normal; color: var(--gold); }
+
+.login-brand-sub {
+  font-size: 0.92rem;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.6;
+  max-width: 380px;
+  margin-bottom: 32px;
+}
+
+/* Feature list */
+.login-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.5;
+}
+
+.login-feature-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(184,160,76,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.login-brand-bottom {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.35);
+  line-height: 1.55;
+}
+
+/* Co-branding strip */
+.cobrand-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  margin-top: 24px;
+}
+
+.cobrand-label {
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cobrand-firm {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.7);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cobrand-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255,255,255,0.2);
+}
+
+/* ─── RIGHT LOGIN PANEL ─── */
+.login-form-panel {
+  background: var(--white);
+  padding: 56px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-form-inner {
+  max-width: 360px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.login-secure-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.70rem;
+  font-weight: 600;
+  color: var(--success);
+  background: var(--success-bg);
+  padding: 4px 11px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+
+.login-form-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.login-form-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+
+.login-field {
+  margin-bottom: 18px;
+}
+
+.login-field-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.login-field-label a {
+  font-size: 0.74rem;
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.login-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.login-input:focus { border-color: var(--navy); }
+
+.login-input-icon-wrap {
+  position: relative;
+}
+.login-input-icon-wrap .login-input { padding-left: 42px; }
+.login-input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+/* 2FA note */
+.login-2fa-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--info-bg);
+  border: 1px solid rgba(37,99,235,0.15);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.76rem;
+  color: #1E40AF;
+  line-height: 1.45;
+  margin-bottom: 20px;
+}
+
+.login-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.80rem;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.login-btn {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.login-divider::before, .login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.login-sso-btn {
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+}
+
+.login-footer-note {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.55;
+  text-align: center;
+}
+
+.login-footer-note a { color: var(--navy); text-decoration: none; font-weight: 600; }
+
+.login-client-switch {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.login-client-switch a { color: var(--gold); text-decoration: none; font-weight: 600; }
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 10 — Panel Solicitor / Firm Login.</strong> A clearly separate, secure lawyer workspace login — distinct from the client side. Firm/Volt co-branding, 2FA note, and a clear statement that this is the partner-firm review portal.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="index.html" style="color:#92400E;">← Index</a> · <a href="11-lawyer-review.html" style="color:#92400E;">Next: Review Workspace →</a></span>
+</div>
+
+<div class="login-split">
+
+  <!-- LEFT BRAND PANEL -->
+  <div class="login-brand-panel">
+
+    <div class="login-brand-top">
+      <div class="login-bolt">
+        <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+      </div>
+      <div>
+        <div class="login-brand-name">Volt Legal</div>
+        <div class="login-brand-portal">Panel Solicitor Portal</div>
+      </div>
+    </div>
+
+    <div class="login-brand-mid">
+      <div class="login-portal-tag">
+        🔒 Secure Lawyer Workspace
+      </div>
+      <div class="login-brand-headline">The partner-firm <em>review portal</em></div>
+      <div class="login-brand-sub">Review AI-drafted matters, see exactly where every clause comes from, and sign on your firm's letterhead — all in one secure workspace.</div>
+
+      <ul class="login-features">
+        <li class="login-feature">
+          <div class="login-feature-icon">🔍</div>
+          <div>Full clause-by-clause <strong>provenance</strong> — see the source and grounding behind every draft before you sign.</div>
+        </li>
+        <li class="login-feature">
+          <div class="login-feature-icon">⏱️</div>
+          <div>SLA-tracked review queue with quote and turnaround built in.</div>
+        </li>
+        <li class="login-feature">
+          <div class="login-feature-icon">✍️</div>
+          <div>Redline, comment, approve, and execute on letterhead in one flow.</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="login-brand-bottom">
+      <div class="cobrand-strip">
+        <span class="cobrand-label">In partnership with</span>
+        <span class="cobrand-firm">⚖️ Johnson &amp; Co Legal</span>
+        <div class="cobrand-divider"></div>
+        <span class="cobrand-firm">Volt Capital Asia</span>
+      </div>
+      This portal is for admitted Australian legal practitioners on the Volt Legal panel only. Access is logged and monitored. Unauthorised access is prohibited.
+    </div>
+
+  </div>
+
+  <!-- RIGHT LOGIN FORM -->
+  <div class="login-form-panel">
+    <div class="login-form-inner">
+
+      <div class="login-secure-badge">
+        🔒 256-bit TLS · ISO 27001
+      </div>
+
+      <div class="login-form-title">Sign in to your workspace</div>
+      <div class="login-form-sub">Welcome back. Enter your panel solicitor credentials to access matters awaiting review.</div>
+
+      <div class="login-field">
+        <div class="login-field-label">Work email</div>
+        <div class="login-input-icon-wrap">
+          <span class="login-input-icon">✉️</span>
+          <input type="email" class="login-input" placeholder="you@yourfirm.com.au" value="s.johnson@johnsonlegal.com.au">
+        </div>
+      </div>
+
+      <div class="login-field">
+        <div class="login-field-label">
+          <span>Password</span>
+          <a href="#">Forgot password?</a>
+        </div>
+        <div class="login-input-icon-wrap">
+          <span class="login-input-icon">🔑</span>
+          <input type="password" class="login-input" placeholder="••••••••••••" value="************">
+        </div>
+      </div>
+
+      <div class="login-2fa-note">
+        🛡️ <span>A one-time code will be sent to your registered device after sign-in (two-factor authentication required for all panel solicitors).</span>
+      </div>
+
+      <div class="login-remember">
+        <input type="checkbox" id="remember">
+        <label for="remember">Keep me signed in on this trusted device</label>
+      </div>
+
+      <a href="11-lawyer-review.html" class="btn btn-primary btn-lg login-btn">Sign in securely →</a>
+
+      <div class="login-divider">or</div>
+
+      <a href="11-lawyer-review.html" class="btn btn-outline login-sso-btn">
+        🏢 Sign in with firm SSO (LEAP / Practice Manager)
+      </a>
+
+      <div class="login-footer-note">
+        Not yet on the panel? <a href="#">Apply to join the Volt Legal solicitor panel</a>. All applicants are verified against the relevant state Law Society register.
+      </div>
+
+      <div class="login-client-switch">
+        Looking for the client portal? <a href="01-landing.html">Go to Volt Legal for clients →</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

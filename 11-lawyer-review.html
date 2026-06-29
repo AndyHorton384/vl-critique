@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Lawyer Review Workspace</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text);
+  background: #F3F4F6;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── WORKSPACE TOPBAR ─── */
+.ws-topbar {
+  background: var(--navy);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  flex-shrink: 0;
+  border-bottom: 2px solid var(--gold);
+}
+
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ws-bolt {
+  width: 26px; height: 26px;
+  background: var(--gold);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ws-bolt svg { width: 13px; height: 13px; fill: var(--navy); }
+.ws-brand-name {
+  font-size: 0.85rem; font-weight: 700; color: #fff;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.ws-brand-portal {
+  font-size: 0.60rem; color: var(--gold);
+  letter-spacing: 0.10em; text-transform: uppercase;
+}
+
+.ws-topbar-center {
+  font-size: 0.80rem; color: rgba(255,255,255,0.6);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.ws-topbar-right {
+  display: flex; align-items: center; gap: 14px;
+}
+.ws-user {
+  display: flex; align-items: center; gap: 8px;
+}
+.ws-user-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--gold); color: var(--navy);
+  font-size: 0.70rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.ws-user-name { font-size: 0.78rem; color: rgba(255,255,255,0.85); font-weight: 500; }
+
+/* ─── THREE-PANE LAYOUT ─── */
+.ws-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 280px 1fr 380px;
+  overflow: hidden;
+}
+
+/* ── LEFT: REVIEW QUEUE ── */
+.ws-queue {
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ws-queue-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ws-queue-title {
+  font-size: 0.82rem; font-weight: 700; color: var(--navy);
+}
+
+.ws-queue-count {
+  font-size: 0.65rem; font-weight: 800;
+  background: var(--warning-bg); color: var(--warning);
+  padding: 2px 8px; border-radius: 20px;
+}
+
+.ws-queue-filters {
+  display: flex; gap: 6px; padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ws-qfilter {
+  font-size: 0.68rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 16px;
+  background: var(--ivory); color: var(--muted);
+  cursor: pointer; border: 1px solid var(--border);
+}
+.ws-qfilter.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+.ws-queue-list {
+  flex: 1; overflow-y: auto;
+}
+
+.ws-queue-item {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+  border-left: 3px solid transparent;
+}
+.ws-queue-item:hover { background: var(--ivory); }
+.ws-queue-item.active {
+  background: var(--navy-05);
+  border-left-color: var(--gold);
+}
+
+.ws-qi-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 5px;
+}
+.ws-qi-ref {
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--gold);
+}
+.ws-qi-sla {
+  font-size: 0.62rem; font-weight: 700;
+  padding: 1px 7px; border-radius: 12px;
+}
+.ws-qi-sla.urgent { background: var(--danger-bg); color: var(--danger); }
+.ws-qi-sla.soon   { background: var(--warning-bg); color: var(--warning); }
+.ws-qi-sla.ok     { background: var(--success-bg); color: var(--success); }
+
+.ws-qi-client {
+  font-size: 0.84rem; font-weight: 700; color: var(--navy);
+  margin-bottom: 2px;
+}
+.ws-qi-doc {
+  font-size: 0.72rem; color: var(--muted); margin-bottom: 7px;
+}
+.ws-qi-meta {
+  display: flex; gap: 5px; flex-wrap: wrap;
+}
+.ws-qi-pill {
+  font-size: 0.60rem; font-weight: 600;
+  padding: 1px 7px; border-radius: 4px;
+  background: var(--ivory); color: var(--muted);
+  border: 1px solid var(--border);
+}
+.ws-qi-pill.tier3 { background: var(--gold-10); color: #8B6914; border-color: var(--gold-20); }
+
+/* ── CENTRE: DOCUMENT ── */
+.ws-doc {
+  background: #ECECEA;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ws-doc-toolbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.ws-doc-title-block {}
+.ws-doc-title {
+  font-size: 0.9rem; font-weight: 700; color: var(--navy);
+}
+.ws-doc-sub {
+  font-size: 0.70rem; color: var(--muted);
+}
+
+.ws-doc-tools {
+  display: flex; gap: 6px;
+}
+.ws-tool-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.72rem; font-weight: 600;
+  padding: 6px 11px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--white);
+  color: var(--text); cursor: pointer; transition: all 0.12s;
+}
+.ws-tool-btn:hover { border-color: var(--navy); }
+.ws-tool-btn.active { background: var(--navy-05); border-color: var(--navy); color: var(--navy); }
+
+.ws-doc-scroll {
+  flex: 1; overflow-y: auto; padding: 24px;
+}
+
+.ws-doc-page {
+  background: var(--white);
+  max-width: 640px; margin: 0 auto;
+  box-shadow: var(--shadow);
+  border-radius: 4px;
+  padding: 40px 48px;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: #222;
+}
+
+.ws-doc-h1 {
+  text-align: center; font-size: 1.2rem; font-weight: 700;
+  color: var(--navy); margin-bottom: 6px;
+  font-family: 'Georgia', serif;
+}
+.ws-doc-meta-line {
+  text-align: center; font-size: 0.75rem; color: var(--muted);
+  margin-bottom: 28px; font-family: 'Inter', system-ui;
+}
+
+.ws-clause {
+  margin-bottom: 18px; position: relative; padding: 8px 10px;
+  border-radius: 6px; transition: background 0.12s; cursor: pointer;
+}
+.ws-clause:hover { background: var(--gold-10); }
+.ws-clause.selected { background: var(--gold-10); box-shadow: inset 3px 0 0 var(--gold); }
+
+.ws-clause-num {
+  font-weight: 700; color: var(--navy); margin-bottom: 3px;
+}
+.ws-clause-text { color: #333; }
+
+/* Provenance marker on clause */
+.prov-marker {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-family: 'Inter', system-ui;
+  font-size: 0.62rem; font-weight: 700;
+  padding: 0 6px; border-radius: 10px;
+  margin-left: 8px; vertical-align: middle;
+  cursor: pointer;
+}
+.prov-marker.green { background: var(--success-bg); color: var(--success); }
+.prov-marker.amber { background: var(--warning-bg); color: var(--warning); }
+.prov-marker.red   { background: var(--danger-bg); color: var(--danger); }
+
+/* Redline example */
+.redline-del { color: var(--danger); text-decoration: line-through; }
+.redline-ins { color: var(--info); text-decoration: underline; }
+
+.ws-comment-flag {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-family: 'Inter', system-ui;
+  font-size: 0.62rem; font-weight: 600;
+  color: var(--info); background: var(--info-bg);
+  padding: 1px 6px; border-radius: 4px; margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* ── RIGHT: PROVENANCE PANEL ── */
+.ws-prov {
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ws-prov-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ws-prov-tab {
+  flex: 1; text-align: center;
+  padding: 12px 8px;
+  font-size: 0.74rem; font-weight: 700;
+  color: var(--muted); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.12s;
+}
+.ws-prov-tab.active { color: var(--navy); border-bottom-color: var(--gold); }
+
+.ws-prov-scroll {
+  flex: 1; overflow-y: auto;
+}
+
+/* Provenance header */
+.ws-prov-header {
+  padding: 16px 18px 12px;
+  background: var(--navy);
+  color: #fff;
+}
+.ws-prov-header-eyebrow {
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 5px;
+}
+.ws-prov-header-title {
+  font-size: 0.98rem; font-weight: 700; color: #fff;
+  margin-bottom: 4px;
+}
+.ws-prov-header-sub {
+  font-size: 0.72rem; color: rgba(255,255,255,0.55);
+  line-height: 1.45;
+}
+
+/* Confidence summary bar */
+.prov-conf-summary {
+  display: flex; gap: 0;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--ivory);
+}
+.prov-conf-stat {
+  flex: 1; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.prov-conf-stat:last-child { border-right: none; }
+.prov-conf-num { font-size: 1.2rem; font-weight: 700; line-height: 1; }
+.prov-conf-num.green { color: var(--success); }
+.prov-conf-num.amber { color: var(--warning); }
+.prov-conf-num.red   { color: var(--danger); }
+.prov-conf-label {
+  font-size: 0.60rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px;
+}
+
+/* Provenance entries */
+.prov-list { padding: 8px 0; }
+
+.prov-entry {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.prov-entry.highlighted { background: var(--gold-10); box-shadow: inset 3px 0 0 var(--gold); }
+
+.prov-entry-top {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
+}
+.prov-entry-clause {
+  font-size: 0.70rem; font-weight: 700;
+  color: var(--navy); flex: 1;
+}
+.prov-conf-tag {
+  font-size: 0.60rem; font-weight: 700;
+  padding: 1px 8px; border-radius: 10px;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.prov-conf-tag.green { background: var(--success-bg); color: var(--success); }
+.prov-conf-tag.amber { background: var(--warning-bg); color: var(--warning); }
+.prov-conf-tag.red   { background: var(--danger-bg); color: var(--danger); }
+
+.prov-source {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin-bottom: 6px;
+}
+.prov-source-icon {
+  width: 22px; height: 22px; border-radius: 5px;
+  background: var(--ivory); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; flex-shrink: 0;
+}
+.prov-source-body {}
+.prov-source-type {
+  font-size: 0.62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.prov-source-name {
+  font-size: 0.76rem; font-weight: 600; color: var(--text);
+  line-height: 1.4;
+}
+.prov-source-detail {
+  font-size: 0.70rem; color: var(--muted);
+  line-height: 1.45; margin-top: 3px;
+}
+.prov-source-link {
+  font-size: 0.68rem; color: var(--gold);
+  text-decoration: none; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 3px; margin-top: 4px;
+}
+
+/* Client inputs sub-panel */
+.client-inputs {
+  padding: 4px 0;
+}
+.ci-block {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.ci-block-label {
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ci-quote {
+  background: var(--ivory);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  padding: 11px 14px;
+  font-size: 0.78rem; color: #444;
+  line-height: 1.55; font-style: italic;
+}
+.ci-files { display: flex; flex-direction: column; gap: 7px; }
+.ci-file {
+  display: flex; align-items: center; gap: 9px;
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 8px 11px; font-size: 0.74rem; color: var(--text);
+}
+.ci-file-icon { font-size: 0.85rem; }
+.ci-file-meta { color: var(--muted); font-size: 0.66rem; margin-left: auto; }
+
+.ci-answers { display: flex; flex-direction: column; gap: 8px; }
+.ci-answer {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 6px 0; border-bottom: 1px dashed var(--border);
+}
+.ci-answer:last-child { border-bottom: none; }
+.ci-a-q { font-size: 0.72rem; color: var(--muted); }
+.ci-a-v { font-size: 0.74rem; font-weight: 600; color: var(--text); text-align: right; }
+
+/* ── BOTTOM ACTION BAR ── */
+.ws-action-bar {
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-quote-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--ivory); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px;
+}
+.ws-quote-block {}
+.ws-quote-label {
+  font-size: 0.60rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+}
+.ws-quote-val {
+  font-size: 0.95rem; font-weight: 700; color: var(--navy);
+}
+.ws-sla-block { text-align: center; }
+.ws-sla-val { font-size: 0.95rem; font-weight: 700; color: var(--warning); }
+
+.ws-action-btns {
+  display: flex; gap: 8px;
+}
+.ws-action-btns .btn { flex: 1; justify-content: center; font-size: 0.78rem; }
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:7px 20px;font-size:0.73rem;color:#92400E;display:flex;gap:8px;align-items:center;flex-shrink:0;">
+  <strong>Screen 11 — Lawyer Review Workspace.</strong> Three panes: review QUEUE (left) · open document (centre) · PROVENANCE panel (right — the key element: per-clause source + grounding with 🟢/🟡/🔴, plus a "Client inputs" sub-panel showing what the client wrote, uploaded, and answered). Tools: redline, comment, approve, quote, sign on letterhead.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="10-lawyer-login.html" style="color:#92400E;">← Login</a> · <a href="index.html" style="color:#92400E;">Index</a></span>
+</div>
+
+<!-- TOPBAR -->
+<div class="ws-topbar">
+  <div class="ws-brand">
+    <div class="ws-bolt"><svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg></div>
+    <div>
+      <div class="ws-brand-name">Volt Legal</div>
+      <div class="ws-brand-portal">Panel Solicitor Workspace</div>
+    </div>
+  </div>
+  <div class="ws-topbar-center">
+    Reviewing · <strong style="color:#fff;">NDA-2026-0047</strong> · Mutual NDA · Tier 3 (Sign on Letterhead)
+  </div>
+  <div class="ws-topbar-right">
+    <span style="font-size:0.72rem;color:rgba(255,255,255,0.4);">🔒 Audit logged</span>
+    <div class="ws-user">
+      <div class="ws-user-avatar">SJ</div>
+      <span class="ws-user-name">Ms S. Johnson</span>
+    </div>
+  </div>
+</div>
+
+<!-- THREE-PANE BODY -->
+<div class="ws-body">
+
+  <!-- LEFT: QUEUE -->
+  <div class="ws-queue">
+    <div class="ws-queue-header">
+      <div class="ws-queue-title">Review Queue</div>
+      <div class="ws-queue-count">6 awaiting</div>
+    </div>
+    <div class="ws-queue-filters">
+      <span class="ws-qfilter active">All</span>
+      <span class="ws-qfilter">Urgent</span>
+      <span class="ws-qfilter">Sign-off</span>
+      <span class="ws-qfilter">Mine</span>
+    </div>
+    <div class="ws-queue-list">
+
+      <div class="ws-queue-item active">
+        <div class="ws-qi-top">
+          <span class="ws-qi-ref">NDA-2026-0047</span>
+          <span class="ws-qi-sla soon">21h left</span>
+        </div>
+        <div class="ws-qi-client">Volt Capital Asia Pty Ltd</div>
+        <div class="ws-qi-doc">Mutual NDA · NSW</div>
+        <div class="ws-qi-meta">
+          <span class="ws-qi-pill tier3">Tier 3 · Sign</span>
+          <span class="ws-qi-pill">18 clauses</span>
+        </div>
+      </div>
+
+      <div class="ws-queue-item">
+        <div class="ws-qi-top">
+          <span class="ws-qi-ref">CONV-2026-0042</span>
+          <span class="ws-qi-sla urgent">Due today</span>
+        </div>
+        <div class="ws-qi-client">A. Horton (Purchaser)</div>
+        <div class="ws-qi-doc">Contract of Sale · NSW</div>
+        <div class="ws-qi-meta">
+          <span class="ws-qi-pill tier3">Tier 3 · Sign</span>
+          <span class="ws-qi-pill">Escrow</span>
+        </div>
+      </div>
+
+      <div class="ws-queue-item">
+        <div class="ws-qi-top">
+          <span class="ws-qi-ref">SHA-2026-0049</span>
+          <span class="ws-qi-sla ok">2d left</span>
+        </div>
+        <div class="ws-qi-client">Meridian Founders Pty Ltd</div>
+        <div class="ws-qi-doc">Shareholders Agreement · VIC</div>
+        <div class="ws-qi-meta">
+          <span class="ws-qi-pill">Tier 2 · Review</span>
+        </div>
+      </div>
+
+      <div class="ws-queue-item">
+        <div class="ws-qi-top">
+          <span class="ws-qi-ref">SRV-2026-0044</span>
+          <span class="ws-qi-sla ok">2d left</span>
+        </div>
+        <div class="ws-qi-client">Brightpath Digital</div>
+        <div class="ws-qi-doc">IT Services Agreement · NSW</div>
+        <div class="ws-qi-meta">
+          <span class="ws-qi-pill">Tier 2 · Review</span>
+        </div>
+      </div>
+
+      <div class="ws-queue-item">
+        <div class="ws-qi-top">
+          <span class="ws-qi-ref">WILL-2026-0038</span>
+          <span class="ws-qi-sla soon">1d left</span>
+        </div>
+        <div class="ws-qi-client">M. Patel</div>
+        <div class="ws-qi-doc">Last Will &amp; Testament · NSW</div>
+        <div class="ws-qi-meta">
+          <span class="ws-qi-pill tier3">Tier 3 · Sign</span>
+        </div>
+      </div>
+
+      <div class="ws-queue-item">
+        <div class="ws-qi-top">
+          <span class="ws-qi-ref">LEASE-2026-0036</span>
+          <span class="ws-qi-sla ok">3d left</span>
+        </div>
+        <div class="ws-qi-client">Collins St Retail Pty Ltd</div>
+        <div class="ws-qi-doc">Commercial Lease · VIC</div>
+        <div class="ws-qi-meta">
+          <span class="ws-qi-pill tier3">Tier 3 · Sign</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CENTRE: DOCUMENT -->
+  <div class="ws-doc">
+    <div class="ws-doc-toolbar">
+      <div class="ws-doc-title-block">
+        <div class="ws-doc-title">Mutual Confidentiality Deed</div>
+        <div class="ws-doc-sub">NDA-2026-0047 · v1.0 · AI draft · 18 clauses · Click any clause to see its source →</div>
+      </div>
+      <div class="ws-doc-tools">
+        <button class="ws-tool-btn active">✏️ Redline</button>
+        <button class="ws-tool-btn">💬 Comment</button>
+        <button class="ws-tool-btn">🔍 Compare</button>
+      </div>
+    </div>
+
+    <div class="ws-doc-scroll">
+      <div class="ws-doc-page">
+
+        <div class="ws-doc-h1">MUTUAL CONFIDENTIALITY DEED</div>
+        <div class="ws-doc-meta-line">Volt Capital Asia Pty Ltd ↔ [Counterparty] · Governing law: New South Wales</div>
+
+        <div class="ws-clause">
+          <div class="ws-clause-num">1. Background</div>
+          <div class="ws-clause-text">The parties wish to explore a potential business relationship and may each disclose Confidential Information to the other for the Permitted Purpose.
+            <span class="prov-marker green">🟢 Clause bank</span>
+          </div>
+        </div>
+
+        <div class="ws-clause selected">
+          <div class="ws-clause-num">2. Definitions — "Confidential Information"</div>
+          <div class="ws-clause-text">means all information disclosed by or on behalf of the Disclosing Party that is designated confidential or that a reasonable person would understand to be confidential…
+            <span class="prov-marker green">🟢 oneNDA</span>
+          </div>
+        </div>
+
+        <div class="ws-clause">
+          <div class="ws-clause-num">3. Obligations of Confidentiality</div>
+          <div class="ws-clause-text">The Receiving Party must keep the Confidential Information confidential and only use it for the Permitted Purpose.
+            <span class="prov-marker green">🟢 Common Paper</span>
+          </div>
+        </div>
+
+        <div class="ws-clause">
+          <div class="ws-clause-num">5. Permitted Purpose</div>
+          <div class="ws-clause-text">the evaluation of a potential business relationship <span class="redline-ins">and any subsequent advisory mandate between the parties</span>.
+            <span class="ws-comment-flag">💬 Per client instruction</span>
+            <span class="prov-marker amber">🟡 Client-instructed</span>
+          </div>
+        </div>
+
+        <div class="ws-clause">
+          <div class="ws-clause-num">8. Term</div>
+          <div class="ws-clause-text">This Deed continues for <span class="redline-del">5 years</span> <span class="redline-ins">3 years</span> from the date of last signature.
+            <span class="prov-marker green">🟢 Clause bank</span>
+          </div>
+        </div>
+
+        <div class="ws-clause">
+          <div class="ws-clause-num">11. Privacy</div>
+          <div class="ws-clause-text">Each party must comply with the Privacy Act 1988 (Cth) and the Australian Privacy Principles in handling any personal information disclosed.
+            <span class="prov-marker green">🟢 Legislation</span>
+          </div>
+        </div>
+
+        <div class="ws-clause">
+          <div class="ws-clause-num">16. Trade Secrets</div>
+          <div class="ws-clause-text">Confidential Information that constitutes a trade secret is protected indefinitely under general equitable principles.
+            <span class="prov-marker red">🔴 Verify</span>
+          </div>
+        </div>
+
+        <div class="ws-clause">
+          <div class="ws-clause-num">18. Execution</div>
+          <div class="ws-clause-text">Executed as a deed in accordance with section 127(1) of the Corporations Act 2001 (Cth).
+            <span class="prov-marker green">🟢 Legislation</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM ACTION BAR -->
+    <div class="ws-action-bar">
+      <div class="ws-quote-row">
+        <div class="ws-quote-block">
+          <div class="ws-quote-label">Quoted fee (Tier 3 — sign on letterhead)</div>
+          <div class="ws-quote-val">A$299.00 <span style="font-size:0.68rem;font-weight:400;color:var(--muted);">inc GST</span></div>
+        </div>
+        <div class="ws-sla-block">
+          <div class="ws-quote-label">Turnaround</div>
+          <div class="ws-sla-val">21h 27m left</div>
+        </div>
+        <button class="ws-tool-btn">✎ Adjust quote</button>
+      </div>
+      <div class="ws-action-btns">
+        <button class="btn btn-outline">💬 Add comment</button>
+        <button class="btn btn-outline">✏️ Save redlines</button>
+        <button class="btn btn-primary">✓ Approve</button>
+        <button class="btn btn-gold">✍️ Sign on letterhead →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: PROVENANCE -->
+  <div class="ws-prov">
+
+    <div class="ws-prov-tabs">
+      <div class="ws-prov-tab active">🔍 Where this came from</div>
+      <div class="ws-prov-tab">👤 Client inputs</div>
+    </div>
+
+    <div class="ws-prov-scroll">
+
+      <!-- PROVENANCE HEADER -->
+      <div class="ws-prov-header">
+        <div class="ws-prov-header-eyebrow">Provenance · Document grounding</div>
+        <div class="ws-prov-header-title">Where every clause comes from</div>
+        <div class="ws-prov-header-sub">Each clause is traced to its source — clean-room template, legislation, or our clause bank — with a confidence tag. Review before you sign.</div>
+      </div>
+
+      <!-- CONFIDENCE SUMMARY -->
+      <div class="prov-conf-summary">
+        <div class="prov-conf-stat">
+          <div class="prov-conf-num green">15</div>
+          <div class="prov-conf-label">🟢 Verified</div>
+        </div>
+        <div class="prov-conf-stat">
+          <div class="prov-conf-num amber">2</div>
+          <div class="prov-conf-label">🟡 Review</div>
+        </div>
+        <div class="prov-conf-stat">
+          <div class="prov-conf-num red">1</div>
+          <div class="prov-conf-label">🔴 Verify</div>
+        </div>
+      </div>
+
+      <!-- PROVENANCE ENTRIES -->
+      <div class="prov-list">
+
+        <div class="prov-entry highlighted">
+          <div class="prov-entry-top">
+            <div class="prov-entry-clause">Clause 2 — "Confidential Information"</div>
+            <span class="prov-conf-tag green">🟢 Verified</span>
+          </div>
+          <div class="prov-source">
+            <div class="prov-source-icon">📘</div>
+            <div class="prov-source-body">
+              <div class="prov-source-type">Clean-room template</div>
+              <div class="prov-source-name">oneNDA — open-source standard NDA</div>
+              <div class="prov-source-detail">Definition adopted verbatim from the oneNDA community standard (CC BY 4.0). Widely used, peer-reviewed, no proprietary content.</div>
+              <a href="#" class="prov-source-link">View source clause ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="prov-entry">
+          <div class="prov-entry-top">
+            <div class="prov-entry-clause">Clause 3 — Obligations of Confidentiality</div>
+            <span class="prov-conf-tag green">🟢 Verified</span>
+          </div>
+          <div class="prov-source">
+            <div class="prov-source-icon">📗</div>
+            <div class="prov-source-body">
+              <div class="prov-source-type">Clean-room template</div>
+              <div class="prov-source-name">Common Paper — Mutual NDA standard</div>
+              <div class="prov-source-detail">Standard confidentiality obligation. Adapted for AU deed format. No bespoke drafting.</div>
+              <a href="#" class="prov-source-link">View source clause ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="prov-entry">
+          <div class="prov-entry-top">
+            <div class="prov-entry-clause">Clause 5 — Permitted Purpose</div>
+            <span class="prov-conf-tag amber">🟡 Review</span>
+          </div>
+          <div class="prov-source">
+            <div class="prov-source-icon">👤</div>
+            <div class="prov-source-body">
+              <div class="prov-source-type">Client-instructed amendment</div>
+              <div class="prov-source-name">Drafted from client's own instruction</div>
+              <div class="prov-source-detail">Client requested the purpose extend to "any subsequent advisory mandate". Bespoke language — solicitor should confirm scope is appropriate and not overly broad.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="prov-entry">
+          <div class="prov-entry-top">
+            <div class="prov-entry-clause">Clause 11 — Privacy</div>
+            <span class="prov-conf-tag green">🟢 Verified</span>
+          </div>
+          <div class="prov-source">
+            <div class="prov-source-icon">🏛️</div>
+            <div class="prov-source-body">
+              <div class="prov-source-type">Legislation reference</div>
+              <div class="prov-source-name">Privacy Act 1988 (Cth) · Australian Privacy Principles</div>
+              <div class="prov-source-detail">Grounded against legislation.gov.au (current compilation, in force). Standard APP compliance clause.</div>
+              <a href="#" class="prov-source-link">legislation.gov.au ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="prov-entry">
+          <div class="prov-entry-top">
+            <div class="prov-entry-clause">Clause 16 — Trade Secrets</div>
+            <span class="prov-conf-tag red">🔴 Verify</span>
+          </div>
+          <div class="prov-source">
+            <div class="prov-source-icon">⚠️</div>
+            <div class="prov-source-body">
+              <div class="prov-source-type">Inferred — no direct statute</div>
+              <div class="prov-source-name">Equitable duty of confidence (general law)</div>
+              <div class="prov-source-detail">Australia has no standalone trade secrets Act. This clause is inferred from equitable principles (cf. <em>Moorgate Tobacco v Philip Morris</em> [1984] HCA 73). Solicitor review required before sign-off — phrasing "protected indefinitely" may overstate.</div>
+              <a href="#" class="prov-source-link">View case authority ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="prov-entry">
+          <div class="prov-entry-top">
+            <div class="prov-entry-clause">Clause 18 — Execution</div>
+            <span class="prov-conf-tag green">🟢 Verified</span>
+          </div>
+          <div class="prov-source">
+            <div class="prov-source-icon">🏛️</div>
+            <div class="prov-source-body">
+              <div class="prov-source-type">Legislation reference</div>
+              <div class="prov-source-name">Corporations Act 2001 (Cth) s 127(1)</div>
+              <div class="prov-source-detail">Company execution block. Grounded against legislation.gov.au. Two-director / director+secretary form.</div>
+              <a href="#" class="prov-source-link">legislation.gov.au ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLIENT INPUTS SUB-PANEL -->
+        <div class="ci-block" style="background:var(--ivory);">
+          <div class="ci-block-label">👤 Client inputs — where the matter information came from</div>
+          <div style="font-size:0.70rem;color:var(--muted);line-height:1.5;margin-bottom:10px;">The draft was built from what the client told us. Full detail under the "Client inputs" tab.</div>
+        </div>
+
+        <div class="ci-block">
+          <div class="ci-block-label">✍️ In the client's own words</div>
+          <div class="ci-quote">"We're meeting a potential investor next week and want to share our business plan and financials. Need a mutual NDA so both sides are protected. There may be an advisory mandate after — happy for that to be covered too. Need it before Friday."</div>
+        </div>
+
+        <div class="ci-block">
+          <div class="ci-block-label">📎 Files the client uploaded</div>
+          <div class="ci-files">
+            <div class="ci-file">
+              <span class="ci-file-icon">📄</span> Heads of Agreement (draft).pdf
+              <span class="ci-file-meta">412 KB</span>
+            </div>
+            <div class="ci-file">
+              <span class="ci-file-icon">✉️</span> Email from investor 24-06.eml
+              <span class="ci-file-meta">38 KB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ci-block">
+          <div class="ci-block-label">📋 Structured intake answers</div>
+          <div class="ci-answers">
+            <div class="ci-answer"><span class="ci-a-q">Document confirmed by client</span><span class="ci-a-v">Mutual NDA</span></div>
+            <div class="ci-answer"><span class="ci-a-q">Party A</span><span class="ci-a-v">Volt Capital Asia Pty Ltd</span></div>
+            <div class="ci-answer"><span class="ci-a-q">Party B</span><span class="ci-a-v">[Counterparty] — TBC</span></div>
+            <div class="ci-answer"><span class="ci-a-q">Goal</span><span class="ci-a-v">Protect info before investor meeting</span></div>
+            <div class="ci-answer"><span class="ci-a-q">Jurisdiction</span><span class="ci-a-v">NSW</span></div>
+            <div class="ci-answer"><span class="ci-a-q">Deadline</span><span class="ci-a-v">By Friday 03/07</span></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

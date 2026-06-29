@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Volt Legal — Reviewer Access</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #0D1B2A;
+  --gold: #B8A04C;
+  --ivory: #F8F8F6;
+  --text: #111827;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.06);
+}
+
+html { font-size: 15px; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--navy);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Gold accent line at very top */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--gold);
+}
+
+.gate-card {
+  background: var(--ivory);
+  border-radius: var(--radius-lg);
+  padding: 48px 44px 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+/* Logo area */
+.logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 32px;
+}
+
+.bolt-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--gold);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bolt-icon svg { width: 18px; height: 18px; fill: var(--navy); }
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.logo-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.logo-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Divider */
+.divider {
+  width: 40px;
+  height: 2px;
+  background: var(--gold);
+  margin: 0 auto 24px;
+  border-radius: 2px;
+}
+
+.gate-heading {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+
+.gate-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 28px;
+}
+
+.pw-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  margin-bottom: 8px;
+}
+
+.pw-field {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s;
+  margin-bottom: 14px;
+  letter-spacing: 0.05em;
+}
+.pw-field:focus { border-color: var(--gold); }
+.pw-field.error { border-color: #DC2626; }
+
+.pw-btn {
+  width: 100%;
+  padding: 12px 24px;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.15s;
+}
+.pw-btn:hover { background: #1a2e43; }
+.pw-btn:active { background: #0a1520; }
+
+.error-msg {
+  display: none;
+  font-size: 0.8rem;
+  color: #DC2626;
+  margin-top: 10px;
+  text-align: left;
+}
+.error-msg.show { display: block; }
+
+.gate-note {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.gate-note a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="gate-card">
+
+  <div class="logo-wrap">
+    <div class="bolt-icon">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <div class="logo-text">
+      <span class="logo-name">Volt Legal</span>
+      <span class="logo-sub">Prototype Review</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="gate-heading">Reviewer Access Required</p>
+  <p class="gate-sub">This prototype is shared privately for critique and feedback. Enter the access password provided by Volt Capital.</p>
+
+  <label class="pw-label" for="pw">Access Password</label>
+  <input class="pw-field" type="password" id="pw" placeholder="Enter password" autocomplete="off"
+         onkeydown="if(event.key==='Enter')unlock()">
+  <button class="pw-btn" onclick="unlock()">Access Prototype &rarr;</button>
+  <div class="error-msg" id="err">Incorrect password. Please check and try again.</div>
+
+  <div class="gate-note">
+    Access restricted to invited reviewers. Questions? Contact
+    <a href="mailto:andrew@voltcapital.asia">andrew@voltcapital.asia</a>
+  </div>
+
+</div>
+
+<script>
+// SHA-256 via SubtleCrypto (no external libs)
+async function sha256(msg) {
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.digest('SHA-256', enc.encode(msg));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function unlock() {
+  const pw = document.getElementById('pw').value;
+  const field = document.getElementById('pw');
+  const err = document.getElementById('err');
+  const hash = await sha256(pw);
+  // Hash of VoltReview26
+  if (hash === 'c7fde928b6cbebd178cc0a36ca266201b26fe898e98f929e1aa0b92ba52f9131') {
+    sessionStorage.setItem('vl_access', 'granted');
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get('r') || 'index.html';
+    window.location.replace(next);
+  } else {
+    field.classList.add('error');
+    err.classList.add('show');
+    field.select();
+  }
+}
+</script>
+
+</body>
+</html>

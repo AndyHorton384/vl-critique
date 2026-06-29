@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Wireframe Index</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { min-height: 100vh; display: flex; flex-direction: column; }
+
+.hero {
+  background: var(--navy);
+  padding: 64px 32px 48px;
+  text-align: center;
+}
+.hero h1 {
+  font-size: 2rem;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.hero h1 span { color: var(--gold); }
+.hero p {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.95rem;
+  max-width: 560px;
+  margin: 0 auto 24px;
+}
+.hero-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hero-meta span {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-meta .dot {
+  width: 3px;
+  height: 3px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 50%;
+}
+
+.main-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 32px 64px;
+  flex: 1;
+}
+
+/* Journey flow arrow */
+.journey-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+}
+
+.journey-track {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.journey-section-label {
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  padding-left: 4px;
+}
+
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.screen-card {
+  display: block;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.screen-card:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.screen-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--gold);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.screen-card:hover::before { opacity: 1; }
+
+.screen-num {
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.screen-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.screen-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.screen-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.screen-tag {
+  font-size: 0.68rem;
+  background: var(--ivory);
+  color: var(--muted);
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.screen-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 1.2rem;
+  margin: 4px 0;
+}
+
+/* Flow connector between sections */
+.flow-connector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  margin-bottom: 4px;
+}
+.flow-connector-line {
+  flex: 1;
+  height: 1px;
+  border-top: 2px dashed var(--border);
+}
+.flow-connector-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* Architecture note */
+.arch-note {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-top: 40px;
+  color: rgba(255,255,255,0.75);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+.arch-note h3 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.arch-note ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.arch-note ul li::before {
+  content: '→ ';
+  color: var(--gold);
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div class="topnav-actions">
+    <span style="color:rgba(255,255,255,0.45);font-size:0.8rem;">Wireframe Prototype · 28 June 2026</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>End-to-End Client Journey<br><span>Interactive Wireframes</span></h1>
+  <p>Click any screen card below to explore the full client journey — from landing through to execution. All screens are linked and navigable.</p>
+  <div class="hero-meta">
+    <span>11 Screens</span><div class="dot"></div>
+    <span>Clickable Flow</span><div class="dot"></div>
+    <span>Client + Lawyer Side</span><div class="dot"></div>
+    <span>AU Commercial Law</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+  <div class="annotation">
+    <span class="annotation-icon">ℹ</span>
+    <div><strong>Wireframe prototype.</strong> Layout, labels, and flow are definitive. Colour, spacing, and copy are directional — not final. Click any card to open that screen. Use the navigation within each screen to move through the journey. <strong>Screen 09 (Describe Your Situation)</strong> is the front door of the client flow — the most important screen. The <strong>Lawyer / Firm side</strong> (Screens 10–11, plus the Firm Dashboard) is the separate secure workspace for panel solicitors.</div>
+  </div>
+
+  <!-- THE FRONT DOOR — SCREEN 09 -->
+  <div class="journey-section-label">The Front Door — Where the Client Starts</div>
+  <a href="09-matter-description.html" class="screen-card" style="display:block;border-color:var(--gold);border-width:2px;margin-bottom:32px;background:linear-gradient(180deg,#fff, #FFFDF5);">
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:280px;">
+        <div class="screen-num">Screen 09 · Start here</div>
+        <div class="screen-title" style="font-size:1.15rem;">Describe Your Situation — the Client Matter-Description Page</div>
+        <div class="screen-desc" style="font-size:0.85rem;">The single most important screen. A non-expert client describes their situation in their own words. Large free-text box, example chips to beat blank-page paralysis, gentle structured nudges (parties / goal / timeframe), a file-upload on-ramp, and a trust note that real Australian lawyers can review and sign off. Leads into intake where the user <em>confirms</em> the document — the tool guides, never tells them what they legally need (UPL-safe).</div>
+        <div class="screen-tags">
+          <span class="screen-tag" style="background:var(--gold-10);color:#8B6914;border-color:var(--gold-20);">Most Important</span>
+          <span class="screen-tag">Free-Text Brief</span>
+          <span class="screen-tag">Example Chips</span>
+          <span class="screen-tag">File On-Ramp</span>
+          <span class="screen-tag">UPL-Safe</span>
+        </div>
+      </div>
+      <div style="font-size:2.4rem;flex-shrink:0;">✍️</div>
+    </div>
+  </a>
+
+  <div class="flow-connector">
+    <div class="flow-connector-line"></div>
+    <div class="flow-connector-label">From the client's description → the rest of the public journey</div>
+    <div class="flow-connector-line"></div>
+  </div>
+
+  <!-- CLIENT JOURNEY SECTION -->
+  <div class="journey-section-label" style="margin-top:8px;">Client Journey — Public-Facing Surfaces</div>
+  <div class="screen-grid">
+
+    <a href="01-landing.html" class="screen-card">
+      <div class="screen-num">Screen 01</div>
+      <div class="screen-title">Landing &amp; Practice Area Picker</div>
+      <div class="screen-desc">Value proposition, "start your document" CTA, practice area selection (commercial / wills / conveyancing / property).</div>
+      <div class="screen-tags">
+        <span class="screen-tag">Unauthenticated</span>
+        <span class="screen-tag">Marketing</span>
+        <span class="screen-tag">Entry</span>
+      </div>
+    </a>
+
+    <a href="02-intake.html" class="screen-card">
+      <div class="screen-num">Screen 02</div>
+      <div class="screen-title">Guided Intake Wizard</div>
+      <div class="screen-desc">7-step interview: situation → document selection → parties → background → outcome → files → jurisdiction &amp; urgency. Plain-English guidance throughout.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">7 Steps</span>
+        <span class="screen-tag">Form Wizard</span>
+        <span class="screen-tag">Interview</span>
+      </div>
+    </a>
+
+    <a href="03-preview.html" class="screen-card">
+      <div class="screen-num">Screen 03</div>
+      <div class="screen-title">Document Preview (Watermarked)</div>
+      <div class="screen-desc">Generated document displayed with watermark. Clear paywall CTA to download or export. Free to build — pay to save.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">Paywall Gate</span>
+        <span class="screen-tag">Watermark</span>
+        <span class="screen-tag">Preview</span>
+      </div>
+    </a>
+
+    <a href="04-upgrade.html" class="screen-card">
+      <div class="screen-num">Screen 04</div>
+      <div class="screen-title">Upgrade &amp; Checkout</div>
+      <div class="screen-desc">Three tiers: AI Document only → + Lawyer Review → + Lawyer Signed on Letterhead. Pricing, quotes, and Stripe checkout.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">Pricing</span>
+        <span class="screen-tag">Stripe</span>
+        <span class="screen-tag">Tier Selection</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="flow-connector">
+    <div class="flow-connector-line"></div>
+    <div class="flow-connector-label">After checkout → matter enters review / settlement / execution flow</div>
+    <div class="flow-connector-line"></div>
+  </div>
+
+  <!-- POST-PAYMENT SECTION -->
+  <div class="journey-section-label" style="margin-top:8px;">Post-Purchase — Matter Execution</div>
+  <div class="screen-grid">
+
+    <a href="05-review-status.html" class="screen-card">
+      <div class="screen-num">Screen 05</div>
+      <div class="screen-title">Lawyer Review Status</div>
+      <div class="screen-desc">Panel solicitor assigned. Quote accepted. Live status tracker: Submitted → Under Review → Advice Delivered. Message thread.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">Lawyer Review</span>
+        <span class="screen-tag">Status</span>
+        <span class="screen-tag">Messaging</span>
+      </div>
+    </a>
+
+    <a href="06-escrow.html" class="screen-card">
+      <div class="screen-num">Screen 06</div>
+      <div class="screen-title">Escrow &amp; Settlement</div>
+      <div class="screen-desc">Settlement flow node (conveyancing/property). Create escrow → fund account → set conditions → release. Condition checklist and status.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">Conveyancing</span>
+        <span class="screen-tag">Escrow</span>
+        <span class="screen-tag">Settlement</span>
+      </div>
+    </a>
+
+    <a href="07-signing.html" class="screen-card">
+      <div class="screen-num">Screen 07</div>
+      <div class="screen-title">Execution &amp; E-Signature</div>
+      <div class="screen-desc">Correct execution block (individual / company). E-signature step. Party signing status. Certificate of execution on completion.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">E-Signature</span>
+        <span class="screen-tag">Execution Block</span>
+        <span class="screen-tag">Final Step</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="flow-connector">
+    <div class="flow-connector-line"></div>
+    <div class="flow-connector-label">All matters visible in firm-side dashboard</div>
+    <div class="flow-connector-line"></div>
+  </div>
+
+  <div class="flow-connector">
+    <div class="flow-connector-line"></div>
+    <div class="flow-connector-label">A separate, secure workspace — for panel solicitors and Volt staff</div>
+    <div class="flow-connector-line"></div>
+  </div>
+
+  <!-- LAWYER / FIRM SIDE SECTION -->
+  <div class="journey-section-label" style="margin-top:8px;">Lawyer / Firm Side — Secure Panel Solicitor Workspace</div>
+  <div class="screen-grid">
+
+    <a href="10-lawyer-login.html" class="screen-card">
+      <div class="screen-num">Screen 10</div>
+      <div class="screen-title">Panel Solicitor Login</div>
+      <div class="screen-desc">Clean, secure lawyer workspace login — clearly separate from the client side. Firm/Volt co-branding, 2FA, firm SSO option. The partner-firm review portal.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">Secure Login</span>
+        <span class="screen-tag">Co-Branded</span>
+        <span class="screen-tag">2FA</span>
+      </div>
+    </a>
+
+    <a href="11-lawyer-review.html" class="screen-card" style="border-color:var(--gold);">
+      <div class="screen-num" style="color:#8B6914;">Screen 11 · Key</div>
+      <div class="screen-title">Lawyer Review Workspace</div>
+      <div class="screen-desc">Three-pane workspace: review queue · open document · <strong>PROVENANCE panel</strong> (per-clause source + grounding with 🟢/🟡/🔴 + client inputs). Redline, comment, approve, quote, sign on letterhead. The screen a solicitor uses before signing.</div>
+      <div class="screen-tags">
+        <span class="screen-tag" style="background:var(--gold-10);color:#8B6914;border-color:var(--gold-20);">Provenance</span>
+        <span class="screen-tag">3-Pane</span>
+        <span class="screen-tag">Sign on Letterhead</span>
+      </div>
+    </a>
+
+    <a href="08-matter-dashboard.html" class="screen-card">
+      <div class="screen-num">Screen 08</div>
+      <div class="screen-title">Firm-Side Matter Dashboard</div>
+      <div class="screen-desc">Internal view for panel solicitors and Volt staff. Matter lifecycle: DRAFT → REVIEW → ENGROSSMENT → EXECUTED. KPI strip, assignment, notes.</div>
+      <div class="screen-tags">
+        <span class="screen-tag">Internal</span>
+        <span class="screen-tag">Kanban</span>
+        <span class="screen-tag">Matter Management</span>
+      </div>
+    </a>
+
+  </div>
+
+  
+  <!-- REVIEWER RESOURCES — added for critique demo -->
+  <div style="background:#fff;border:1.5px solid #B8A04C;border-radius:14px;padding:22px 28px;margin-top:32px;">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:220px;">
+        <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B8A04C;margin-bottom:5px;">Reviewer Resources</div>
+        <div style="font-size:0.95rem;font-weight:600;color:#0D1B2A;margin-bottom:5px;">Feedback &amp; Comments Document</div>
+        <div style="font-size:0.8rem;color:#6B7280;line-height:1.55;">Use this shared document to record your screen-by-screen feedback. It will be collated and fed into the design backlog.</div>
+      </div>
+      <a href="comments-doc.md" target="_blank"
+         style="display:inline-flex;align-items:center;gap:7px;padding:10px 20px;background:#0D1B2A;color:#fff;border-radius:8px;font-size:0.85rem;font-weight:600;text-decoration:none;white-space:nowrap;flex-shrink:0;">
+        Open Comments Doc &rarr;
+      </a>
+    </div>
+  </div>
+  <!-- END REVIEWER RESOURCES -->
+
+  <!-- ARCHITECTURE NOTE -->
+  <div class="arch-note">
+    <h3>Architecture Context (Stream D)</h3>
+    <p style="margin-bottom:14px;">These wireframes represent the <strong>external web shell</strong> surface — a thin presentation + monetisation layer over the shared document-assembly core. The internal engine shares the same clause bank, retrieval layer, and render pipeline; it differs only by removing auth/billing gates and adding full 6-gate QA enforcement.</p>
+    <ul>
+      <li>Document assembly: hybrid clause-bank + LLM (Anthropic API)</li>
+      <li>Grounding: Open AU Legal Corpus + own deal corpus + pgvector</li>
+      <li>Auth: Clerk · Payments: Stripe · Render: Playwright PDF</li>
+      <li>Escrow: direct integration (Phase 2)</li>
+      <li>E-signature: DocuSign / Adobe Sign (Phase 2)</li>
+      <li>LEAP plugin for firm intake (Phase 3)</li>
+      <li>Watermark preview: free to build, pay to save/export</li>
+      <li>Lawyer review: panel solicitor network, quote-based</li>
+      <li>Provenance: every clause traced to clean-room template / legislation / clause bank</li>
+      <li>Confidence tags: 🟢 verified · 🟡 review · 🔴 verify (mirrors PKA QA)</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · AI Document Engine · Wireframe Prototype · 28/06/2026</div>
+  <div>Prepared by Remi (Design) · Volt Capital Asia · <a href="https://voltcapital.asia">voltcapital.asia</a></div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volt Legal — Guided Intake Wizard</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--ivory); }
+
+.wizard-shell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 32px;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ─── SIDEBAR PROGRESS ─── */
+.wizard-sidebar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  position: sticky;
+  top: 88px;
+}
+
+.wizard-sidebar-header {
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wizard-sidebar-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.wizard-doc-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.wizard-doc-type {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Step list */
+.step-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.step-item:hover:not(.active):not(.done) { background: var(--ivory); }
+
+.step-item.done { opacity: 0.75; }
+.step-item.active { background: var(--navy-05); }
+
+.step-indicator {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  background: var(--white);
+  transition: all 0.15s;
+}
+
+.step-item.done .step-indicator {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.step-item.active .step-indicator {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.step-content {}
+
+.step-num {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.step-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.step-item.active .step-name { color: var(--navy); }
+.step-item.done .step-name { color: var(--muted); }
+
+.step-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Sidebar progress bar */
+.sidebar-progress {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.progress-bar-bg {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+/* ─── MAIN WIZARD CONTENT ─── */
+.wizard-main {}
+
+/* Step header */
+.step-header {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.step-header-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.step-badge {
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.step-header h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+
+.step-header-guide {
+  background: var(--gold-10);
+  border: 1px solid var(--gold-20);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 0.80rem;
+  color: #6B5B20;
+  margin-top: 12px;
+  line-height: 1.55;
+}
+
+.step-header-guide strong { color: #4A3D10; }
+
+/* Form card */
+.form-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 16px;
+}
+
+.form-card-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--navy);
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Party type selector */
+.party-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.party-type-btn {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--white);
+}
+
+.party-type-btn:hover { border-color: var(--navy); }
+
+.party-type-btn.selected {
+  border-color: var(--navy);
+  background: var(--navy-05);
+}
+
+.party-type-icon {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+
+.party-type-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Disclosure costs */
+.disclosure-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cost-item {
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.cost-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.cost-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* File upload */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: var(--ivory);
+}
+
+.upload-zone:hover { border-color: var(--navy); background: var(--navy-05); }
+
+.upload-icon {
+  font-size: 2rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.upload-text {
+  font-size: 0.88rem;
+  color: var(--navy);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.upload-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Nav buttons */
+.wizard-nav {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wizard-nav-info {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.wizard-nav-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* All steps summary at top - collapsed */
+.steps-summary-bar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.steps-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.steps-summary-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.steps-summary-dot.done { background: var(--success); color: #fff; }
+.steps-summary-dot.active { background: var(--navy); color: #fff; }
+.steps-summary-dot.pending { background: var(--border); color: var(--muted); }
+
+.steps-summary-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.steps-summary-item.active-item .steps-summary-label { color: var(--navy); font-weight: 700; }
+
+.steps-summary-arrow {
+  color: var(--border);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body><script>
+/* Volt Legal critique-demo — gate check */
+(function(){
+  if(sessionStorage.getItem('vl_access')!=='granted'){
+    var f=window.location.pathname.split('/').pop()||'index.html';
+    window.location.replace('gate.html?r='+encodeURIComponent(f));
+  }
+})();
+</script>
+
+
+<!-- ANNOTATION -->
+<div style="background:#FFFDE7;border-bottom:1px dashed #F59E0B;padding:8px 24px;font-size:0.74rem;color:#92400E;display:flex;gap:8px;align-items:center;">
+  <strong>Screen 02 — Guided Intake Wizard.</strong> Showing Step 3 of 7 (Parties &amp; Counterparties). Steps 1–2 shown as completed. Purpose: guided multi-step interview with plain-English language, progress sidebar, and document-type confirmation.
+  <span style="margin-left:auto;white-space:nowrap;"><a href="01-landing.html" style="color:#92400E;">← Landing</a> · <a href="03-preview.html" style="color:#92400E;">Next: Document Preview →</a></span>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="index.html" class="topnav-brand">
+    <div class="brand-bolt">
+      <svg viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10"/></svg>
+    </div>
+    <span class="brand-name">Volt Legal</span>
+    <span class="brand-tag">Beta</span>
+  </a>
+  <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);">
+    NDA — Mutual Confidentiality Deed · Commercial
+  </div>
+  <div class="topnav-actions">
+    <span style="font-size:0.78rem;color:rgba(255,255,255,0.45);">Auto-saved</span>
+    <a href="#" class="btn btn-ghost btn-sm">Save &amp; exit</a>
+  </div>
+</nav>
+
+<div class="wizard-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="wizard-sidebar">
+    <div class="wizard-sidebar-header">
+      <div class="wizard-sidebar-title">Drafting</div>
+      <div class="wizard-doc-name">Mutual NDA</div>
+      <div class="wizard-doc-type">Confidentiality Deed · Commercial</div>
+    </div>
+
+    <ul class="step-list">
+
+      <li class="step-item done">
+        <div class="step-indicator">✓</div>
+        <div class="step-content">
+          <div class="step-num">Step 1</div>
+          <div class="step-name">Your Situation</div>
+          <div class="step-sub">What do you need? Why?</div>
+        </div>
+      </li>
+
+      <li class="step-item done">
+        <div class="step-indicator">✓</div>
+        <div class="step-content">
+          <div class="step-num">Step 2</div>
+          <div class="step-name">Document Selection</div>
+          <div class="step-sub">Mutual NDA confirmed</div>
+        </div>
+      </li>
+
+      <li class="step-item active">
+        <div class="step-indicator">3</div>
+        <div class="step-content">
+          <div class="step-num">Step 3 — Now</div>
+          <div class="step-name">Parties &amp; Counterparties</div>
+          <div class="step-sub">Who's signing?</div>
+        </div>
+      </li>
+
+      <li class="step-item">
+        <div class="step-indicator">4</div>
+        <div class="step-content">
+          <div class="step-num">Step 4</div>
+          <div class="step-name">Matter Background</div>
+          <div class="step-sub">Context &amp; relationship</div>
+        </div>
+      </li>
+
+      <li class="step-item">
+        <div class="step-indicator">5</div>
+        <div class="step-content">
+          <div class="step-num">Step 5</div>
+          <div class="step-name">Intended Outcome</div>
+          <div class="step-sub">What should this achieve?</div>
+        </div>
+      </li>
+
+      <li class="step-item">
+        <div class="step-indicator">6</div>
+        <div class="step-content">
+          <div class="step-num">Step 6</div>
+          <div class="step-name">Documents &amp; Files</div>
+          <div class="step-sub">Upload supporting info</div>
+        </div>
+      </li>
+
+      <li class="step-item">
+        <div class="step-indicator">7</div>
+        <div class="step-content">
+          <div class="step-num">Step 7</div>
+          <div class="step-name">Jurisdiction &amp; Urgency</div>
+          <div class="step-sub">Where and when</div>
+        </div>
+      </li>
+
+    </ul>
+
+    <div class="sidebar-progress">
+      <div class="sidebar-progress-label">
+        <span>Progress</span>
+        <span>Step 3 of 7</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:28%;"></div>
+      </div>
+      <div style="font-size:0.70rem;color:var(--muted);margin-top:8px;">Est. 4 minutes remaining</div>
+    </div>
+  </aside>
+
+  <!-- MAIN FORM CONTENT -->
+  <div class="wizard-main">
+
+    <!-- STEP HEADER -->
+    <div class="step-header">
+      <div class="step-header-top">
+        <span class="step-badge">Step 3 of 7</span>
+        <span style="font-size:0.78rem;color:var(--muted);">Parties &amp; Counterparties</span>
+      </div>
+      <h2>Who will be signing this document?</h2>
+      <div class="step-header-guide">
+        <strong>Plain-English guidance:</strong> Tell us who the two (or more) parties to this NDA are. We need their full legal names — for a company, that means the registered name (e.g. "Acme Pty Ltd ACN 123 456 789"), not just their trading name. If a party is an individual, we need their full name as shown on their licence or passport. You can add additional parties if more than two are involved.
+      </div>
+    </div>
+
+    <!-- PARTY 1 -->
+    <div class="form-card">
+      <div class="form-card-title">Party 1 — Disclosing / First Party</div>
+
+      <div style="margin-bottom:16px;">
+        <div class="form-label" style="margin-bottom:8px;">What type of party is this?</div>
+        <div class="party-type-grid">
+          <div class="party-type-btn selected">
+            <div class="party-type-icon">🏢</div>
+            <div class="party-type-label">Company<br>(Pty Ltd / Ltd)</div>
+          </div>
+          <div class="party-type-btn">
+            <div class="party-type-icon">👤</div>
+            <div class="party-type-label">Individual</div>
+          </div>
+          <div class="party-type-btn">
+            <div class="party-type-icon">🤝</div>
+            <div class="party-type-label">Trust / Partnership</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Registered company name</label>
+          <input type="text" class="form-control" placeholder="e.g. Acme Group Pty Ltd" value="Volt Capital Asia Pty Ltd">
+          <span class="form-hint">As registered with ASIC — include Pty Ltd or Ltd</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ACN</label>
+          <input type="text" class="form-control" placeholder="e.g. 123 456 789" value="679 210 112">
+          <span class="form-hint">9-digit Australian Company Number</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Registered address</label>
+          <input type="text" class="form-control" placeholder="Street address" value="Level 14, 383 Kent Street">
+        </div>
+        <div class="form-group">
+          <label class="form-label">State / Postcode</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select class="form-control">
+              <option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option><option>SA</option><option>TAS</option><option>ACT</option><option>NT</option>
+            </select>
+            <input type="text" class="form-control" placeholder="2000" value="2000">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Signing officer name</label>
+          <input type="text" class="form-control" placeholder="Full legal name" value="Andrew Horton">
+          <span class="form-hint">The person who will execute on behalf of the company</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Title / Position</label>
+          <input type="text" class="form-control" placeholder="e.g. Director, CEO" value="Managing Director">
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTY 2 -->
+    <div class="form-card">
+      <div class="form-card-title">Party 2 — Receiving / Second Party</div>
+
+      <div style="margin-bottom:16px;">
+        <div class="form-label" style="margin-bottom:8px;">What type of party is this?</div>
+        <div class="party-type-grid">
+          <div class="party-type-btn selected">
+            <div class="party-type-icon">🏢</div>
+            <div class="party-type-label">Company<br>(Pty Ltd / Ltd)</div>
+          </div>
+          <div class="party-type-btn">
+            <div class="party-type-icon">👤</div>
+            <div class="party-type-label">Individual</div>
+          </div>
+          <div class="party-type-btn">
+            <div class="party-type-icon">🤝</div>
+            <div class="party-type-label">Trust / Partnership</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Registered company name</label>
+          <input type="text" class="form-control" placeholder="e.g. Acme Group Pty Ltd">
+        </div>
+        <div class="form-group">
+          <label class="form-label">ACN</label>
+          <input type="text" class="form-control" placeholder="e.g. 123 456 789">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Registered address</label>
+          <input type="text" class="form-control" placeholder="Street address">
+        </div>
+        <div class="form-group">
+          <label class="form-label">State / Postcode</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select class="form-control">
+              <option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option>
+            </select>
+            <input type="text" class="form-control" placeholder="2000">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Signing officer name</label>
+          <input type="text" class="form-control" placeholder="Full legal name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Title / Position</label>
+          <input type="text" class="form-control" placeholder="e.g. Director, CEO">
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD PARTY -->
+    <div style="margin-bottom:20px;">
+      <a href="#" style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:600;color:var(--navy);text-decoration:none;border:1.5px dashed var(--border);padding:10px 18px;border-radius:var(--radius);background:var(--white);">
+        <span style="font-size:1.2rem;">+</span> Add another party
+      </a>
+    </div>
+
+    <!-- DISCLOSURE COSTS NOTE -->
+    <div class="form-card" style="border-left:3px solid var(--gold);">
+      <div class="form-card-title">Expected Disclosure Costs (optional)</div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">If the information being shared has commercial value and you want the NDA to acknowledge the cost of disclosure, you can indicate the approximate value here. This is optional for a standard NDA.</p>
+      <div class="disclosure-row">
+        <div class="cost-item">
+          <div class="cost-label">Approximate IP / information value</div>
+          <div class="cost-value">A$ <span style="border-bottom:1.5px solid var(--border);padding-bottom:2px;">___________</span></div>
+        </div>
+        <div class="cost-item">
+          <div class="cost-label">Cost if disclosed without consent</div>
+          <div class="cost-value">A$ <span style="border-bottom:1.5px solid var(--border);padding-bottom:2px;">___________</span></div>
+        </div>
+      </div>
+      <span class="form-hint">Leave blank if you don't want these values in the document.</span>
+    </div>
+
+    <!-- NAVIGATION -->
+    <div class="wizard-nav">
+      <a href="01-landing.html" class="btn btn-outline">← Back</a>
+      <div class="wizard-nav-info">Auto-saved · Step 3 of 7 · ~4 min remaining</div>
+      <div class="wizard-nav-actions">
+        <a href="#" class="btn btn-outline">Save draft</a>
+        <a href="03-preview.html" class="btn btn-primary">Continue →</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Volt Legal · Guided Intake</div>
+  <div>All information is encrypted in transit and at rest · <a href="#">Privacy Policy</a></div>
+</footer>
+
+</body>
+</html>
